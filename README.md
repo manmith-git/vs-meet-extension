@@ -4,7 +4,7 @@
 
 Imagine inviting a teammate to fix a bug. You select a project folder, share a room code and approve their request. They open the file in their own editor, you talk through the problem, and both of you can edit the same function.
 
-**Phase 2 · Sidebar preview** — Open the checkout in desktop VS Code and press F5. In the development window, run **VS Meet: Open Room Setup**. Create and Join validate your details locally. Calls and shared workspaces are still planned.
+**Phase 3 · Live rooms** — Create a room, copy its code and approve guests in the VS Code sidebar. Everyone in the room sees the current participant list. Voice, video and shared editing are still planned.
 
 [Session flowchart](docs/architecture.md) · [Roadmap](ROADMAP.md) · [Development setup](docs/development.md) · [Contributing](CONTRIBUTING.md)
 
@@ -30,11 +30,20 @@ npm ci
 npm run check
 ```
 
-These checks verify the repository and shared defaults. They do not start a meeting, use a camera or access a workspace.
+The tests run temporary Socket.IO servers on loopback. They verify approval, the four-person limit, isolation and cleanup without opening a camera or sharing files.
+
+## Try a room
+
+1. Open this repository in desktop VS Code. Under **Run and Debug**, choose **VS Meet + local server** and press F5.
+2. In the development window, run **VS Meet: Open Room Setup**. Enter a display name and select **Create room**.
+3. Copy the code. A guest on the same server can select **Join Room**, enter the code and request access.
+4. Select **Admit** or **Deny**. A guest can leave at any time. Ending the room or disconnecting the host invalidates the code.
+
+The default server listens only on this computer. For multiple computers, use a shared HTTPS server and configure **Room server settings** on each client. See the [server guide](server/README.md).
 
 ## Get involved
 
-The [next milestone](ROADMAP.md) is room management. See the [development guide](docs/development.md) for the project layout and acceptance checks.
+The [next milestone](ROADMAP.md) is voice calling. See the [development guide](docs/development.md) for the project layout and acceptance checks.
 
 Read the [community guidelines](CODE_OF_CONDUCT.md) before contributing. Use the [security policy](SECURITY.md) to report a vulnerability privately.
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { formatRoomCode, reviewSetup } from '../extension/src/setup.js';
+import { formatRoomCode, reviewSetup } from '../shared/setup.js';
 
 const host = { mode: 'create', name: '  Ada  ', microphone: true, camera: false };
 
@@ -14,13 +14,13 @@ test('an invite accepts compact or grouped codes and normalizes case', () => {
 });
 
 test('Create ignores a stale Join code and preserves device choices', () => {
-  assert.deepEqual(reviewSetup({ ...host, code: 'old', admin: true }).preview,
+  assert.deepEqual(reviewSetup({ ...host, code: 'old', admin: true }).setup,
     { ...host, name: 'Ada', code: null });
 });
 
 test('Join validates name and code together', () => {
   const guest = { ...host, mode: 'join', code: 'abc123xyz' };
-  assert.equal(reviewSetup(guest).preview.code, 'ABC-123-XYZ');
+  assert.equal(reviewSetup(guest).setup.code, 'ABC-123-XYZ');
   const { errors } = reviewSetup({ ...guest, name: '  ', code: '' });
   assert.ok(errors.name && errors.code);
 });

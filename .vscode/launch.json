@@ -1,8 +1,17 @@
 {
   "version": "0.2.0",
+  "compounds": [
+    {
+      "name": "VS Meet + local server",
+      "configurations": ["Room server", "Run VS Meet"],
+      "stopAll": true,
+      "presentation": { "order": 1 }
+    }
+  ],
   "configurations": [
     {
       "name": "Run VS Meet",
+      "presentation": { "order": 2 },
       "type": "extensionHost",
       "request": "launch",
       "args": [
@@ -11,6 +20,14 @@
         "--skip-welcome",
         "${workspaceFolder}/tests/fixture"
       ]
+    },
+    {
+      "name": "Room server",
+      "presentation": { "order": 3 },
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/server/index.js",
+      "env": { "HOST": "127.0.0.1", "PORT": "3737" }
     }
   ]
 }

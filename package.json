@@ -1,23 +1,48 @@
 {
   "name": "vs-meet-extension",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "displayName": "VS Meet",
   "publisher": "manmith-git",
-  "categories": ["Other"],
+  "categories": [
+    "Other"
+  ],
   "main": "./extension/src/extension.js",
   "contributes": {
     "commands": [
-      { "command": "vsMeet.open", "title": "Open Room Setup", "category": "VS Meet" }
+      {
+        "command": "vsMeet.open",
+        "title": "Open Room Setup",
+        "category": "VS Meet"
+      }
     ],
     "viewsContainers": {
       "activitybar": [
-        { "id": "vsMeet", "title": "VS Meet", "icon": "extension/media/meet.svg" }
+        {
+          "id": "vsMeet",
+          "title": "VS Meet",
+          "icon": "extension/media/meet.svg"
+        }
       ]
     },
     "views": {
       "vsMeet": [
-        { "id": "vsMeet.setup", "name": "Room setup", "type": "webview" }
+        {
+          "id": "vsMeet.setup",
+          "name": "Room setup",
+          "type": "webview"
+        }
       ]
+    },
+    "configuration": {
+      "title": "VS Meet",
+      "properties": {
+        "vsMeet.serverUrl": {
+          "type": "string",
+          "scope": "application",
+          "default": "http://127.0.0.1:3737",
+          "description": "Room server origin. Use HTTPS for remote servers. Applies on the next connection."
+        }
+      }
     }
   },
   "private": true,
@@ -34,6 +59,12 @@
   },
   "scripts": {
     "test": "node --test",
-    "check": "npm test"
+    "check": "npm test",
+    "start": "node server/index.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4"
   }
 }

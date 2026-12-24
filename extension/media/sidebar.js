@@ -2,7 +2,7 @@
   const vscode = acquireVsCodeApi();
   const byId = id => document.getElementById(id);
   const setup = byId('setup');
-  const review = byId('review');
+  const session = byId('session');
   const devices = ['microphone', 'camera'];
   let mode = 'create';
 
@@ -19,7 +19,7 @@
     }
     byId('code-field').hidden = !joining;
     byId('code').disabled = !joining;
-    byId('action').textContent = joining ? 'Preview guest setup' : 'Preview host setup';
+    byId('action').textContent = joining ? 'Request to join' : 'Create room';
     showError('code');
     showError('form');
   }
@@ -40,39 +40,113 @@
   setup.addEventListener('submit', event => {
     event.preventDefault();
     vscode.postMessage({
-      type: 'review', mode, name: byId('name').value,
+      type: 'enter', mode, name: byId('name').value,
       code: mode === 'join' ? byId('code').value : '',
       microphone: enabled('microphone'), camera: enabled('camera'),
     });
   });
 
-  window.addEventListener('message', ({ data }) => {
-    if (data?.type !== 'result') return;
-    const { preview, errors = {} } = data;
-    for (const field of ['name', 'code', 'form']) showError(field, errors[field]);
-    if (!preview) {
-      if (errors.name || errors.code) byId(errors.name ? 'name' : 'code').focus();
+  let previousPhase = 'idle';
+  let copyTimer;
+
+  function rowFor(person) {
+    const row = document.createElement('li');
+    const name = document.createElement('bdi');
+    name.textContent = person.name;
+    row.append(name);
+    return row;
+  }
+
+  function showRoom(state) {
+    const host = state.self === state.host;
+    byId('title').textContent = 'Room code';
+    byId('room-id').textContent = state.code;
+    byId('status').textContent = host ? 'Share this code with teammates on the same server.' : '';
+    byId('leave').textContent = host ? 'End room for everyone' : 'Leave room';
+    byId('count').textContent = state.members.length;
+    byId('members').replaceChildren(...state.members.map(person => {
+      const row = rowFor(person);
+      if (person.id === state.self) row.firstChild.append(' (you)');
+      if (person.id === state.host) {
+        const tag = document.createElement('span');
+        tag.className = 'badge';
+        tag.textContent = 'Host';
+        row.append(tag);
+      }
+      return row;
+    }));
+
+    const focused = document.activeElement?.dataset.request;
+    byId('pending').hidden = !host || !state.requests.length;
+    const requests = byId('requests');
+    requests.replaceChildren();
+    if (!host) return;
+    for (const person of state.requests) {
+      const row = rowFor(person);
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      row.append(actions);
+      requests.append(row);
+      for (const decision of ['approve', 'deny']) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = decision === 'approve' ? 'Admit' : 'Deny';
+        button.dataset.request = person.id + decision;
+        button.setAttribute('aria-label', button.textContent + ' ' + person.name);
+        button.addEventListener('click', () =>
+          vscode.postMessage({ type: 'moderate', id: person.id, decision }));
+        actions.append(button);
+        if (focused === button.dataset.request) button.focus();
+      }
+    }
+    if (focused && !requests.contains(document.activeElement)) {
+      (requests.querySelector('button') || byId('copy')).focus();
+    }
+  }
+
+  function render(state) {
+    const { phase } = state;
+    const changed = previousPhase !== phase;
+    previousPhase = phase;
+    setup.hidden = phase !== 'idle';
+    byId('settings').hidden = setup.hidden;
+    session.hidden = !setup.hidden;
+    byId('lobby').hidden = phase !== 'active';
+    byId('badge').textContent = {
+      idle: 'Setup', connecting: 'Connecting', waiting: 'Pending', active: 'Connected',
+    }[phase];
+
+    if (phase === 'idle') {
+      showError('form', state.notice);
+      if (changed) byId('name').focus();
       return;
     }
+    if (phase === 'active') {
+      showRoom(state);
+    } else {
+      const waiting = phase === 'waiting';
+      byId('title').textContent = waiting ? 'Waiting for approval' : 'Connecting…';
+      byId('status').textContent = waiting ? 'Request sent for ' + state.code + '.' : '';
+      byId('leave').textContent = 'Cancel';
+    }
+    if (changed) byId('title').focus();
+  }
 
-    const guest = preview.mode === 'join';
-    byId('title').textContent = guest ? 'Guest preview' : 'Host preview';
-    byId('person').textContent = preview.name;
-    byId('room').hidden = !guest;
-    byId('room-id').textContent = preview.code || '';
-    byId('audio').textContent = preview.microphone ? 'On at join' : 'Muted';
-    byId('video').textContent = preview.camera ? 'On at join' : 'Off';
-    byId('status').textContent = guest
-      ? 'The code format is valid. No join request was sent. Your devices are off.'
-      : 'No room was created. Your devices and workspace remain private.';
-    setup.hidden = true;
-    review.hidden = false;
-    byId('title').focus();
+  window.addEventListener('message', ({ data }) => {
+    if (data?.type === 'state') render(data.state);
+    if (data?.type === 'errors') {
+      const { errors } = data;
+      for (const field of ['name', 'code', 'form']) showError(field, errors[field]);
+      if (errors.name || errors.code) byId(errors.name ? 'name' : 'code').focus();
+    }
+    if (data?.type === 'copied') {
+      clearTimeout(copyTimer);
+      byId('copy').textContent = 'Copied';
+      copyTimer = setTimeout(() => { byId('copy').textContent = 'Copy'; }, 1600);
+    }
   });
-
-  byId('back').addEventListener('click', () => {
-    review.hidden = true;
-    setup.hidden = false;
-    byId('name').focus();
-  });
+  for (const type of ['copy', 'settings', 'leave']) {
+    byId(type).addEventListener('click', () => vscode.postMessage({ type }));
+  }
+  vscode.postMessage({ type: 'ready' });
 })();

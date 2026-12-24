@@ -14,7 +14,7 @@
         <path d="m8 9-5 7 5 7M24 9l5 7-5 7M12 12v8M16 6v20M20 11v10"/>
       </svg>
       <h1>VS Meet</h1>
-      <span class="badge">Local preview</span>
+      <span class="badge" id="badge">Setup</span>
     </header>
     <form id="setup" novalidate>
       <div class="modes" role="group" aria-label="Room action">
@@ -42,23 +42,31 @@
           Camera<span class="switch" aria-hidden="true"></span>
         </button>
       </fieldset>
-      <p class="hint">Preview only. Your devices stay off.</p>
+      <p class="hint">Preferences only. Calls and file sharing are unavailable.</p>
       <p class="error" id="form-error" role="alert"></p>
-      <button class="primary" type="submit"><span id="action">Preview host setup</span>
+      <button class="primary" type="submit"><span id="action">Create room</span>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
       </button>
     </form>
-    <section id="review" hidden aria-labelledby="title">
+    <section id="session" hidden aria-labelledby="title">
       <h2 id="title" tabindex="-1"></h2>
-      <dl>
-        <div><dt>Display name</dt><dd id="person" dir="auto"></dd></div>
-        <div id="room"><dt>Room code</dt><dd id="room-id"></dd></div>
-        <div><dt>Microphone</dt><dd id="audio"></dd></div>
-        <div><dt>Camera</dt><dd id="video"></dd></div>
-      </dl>
-      <p id="status"></p>
-      <button id="back" class="primary" type="button">Edit setup</button>
+      <p id="status" role="status"></p>
+      <div id="lobby" hidden>
+        <div class="invite">
+          <strong id="room-id"></strong>
+          <button id="copy" type="button" aria-label="Copy room code">Copy</button>
+        </div>
+        <div id="pending" hidden>
+          <h3>Join requests</h3>
+          <ul id="requests" aria-live="polite"></ul>
+        </div>
+        <h3>Participants <span id="count"></span> / {{capacity}}</h3>
+        <ul id="members" aria-live="polite"></ul>
+        <p class="hint">Room only. No devices or files are shared.</p>
+      </div>
+      <button id="leave" class="primary" type="button">Cancel</button>
     </section>
+    <button id="settings" type="button">Room server settings</button>
     <footer>
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 5a3.5 3.5 0 0 1 0 6.5M18 14q4 1 4 6"/></svg>
       Up to {{capacity}} people, including the host

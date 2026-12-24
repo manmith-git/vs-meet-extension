@@ -1,4 +1,4 @@
-import { ROOM_CODE_LENGTH } from '../../shared/constants.js';
+import { ROOM_CODE_LENGTH } from './constants.js';
 
 const compact = new RegExp('^[A-Za-z0-9]{' + ROOM_CODE_LENGTH + '}$');
 const grouped = /^[A-Za-z0-9]{3}([- ])[A-Za-z0-9]{3}\1[A-Za-z0-9]{3}$/;
@@ -10,7 +10,7 @@ export function formatRoomCode(input) {
   return code.replace(/[- ]/g, '').toUpperCase().match(/.{3}/g).join('-');
 }
 
-// Only return the fields the preview uses. A valid format never proves membership.
+// Both endpoints validate the shape. Only the server can grant admission.
 export function reviewSetup(input) {
   if (!['create', 'join'].includes(input?.mode) ||
       typeof input.microphone !== 'boolean' || typeof input.camera !== 'boolean') {
@@ -27,6 +27,6 @@ export function reviewSetup(input) {
     errors.code = 'Use nine letters or digits, such as K7M-4XP-9QL.';
   }
   if (Object.keys(errors).length) return { errors };
-  return { preview: { mode: input.mode, name, code,
+  return { setup: { mode: input.mode, name, code,
     microphone: input.microphone, camera: input.camera } };
 }

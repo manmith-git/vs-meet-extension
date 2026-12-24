@@ -2,24 +2,63 @@ import * as vscode from 'vscode';
 import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { MAX_PARTICIPANTS, DEFAULT_MEDIA } from '../../shared/constants.js';
-import { reviewSetup } from './setup.js';
+import { reviewSetup, formatRoomCode } from '../../shared/setup.js';
+import { createConnection } from './connection.js';
 
 const viewId = 'vsMeet.setup';
 
 export function activate(context) {
   const media = vscode.Uri.joinPath(context.extensionUri, 'extension', 'media');
-  const template = readFile(vscode.Uri.joinPath(media, 'sidebar.html').fsPath, 'utf8');
+  let sidebar;
+  const sendState = state => sidebar?.webview.postMessage({ type: 'state', state });
+  const connection = createConnection(sendState);
+  const sync = () => sendState(connection.state);
+  const server = () => vscode.workspace.getConfiguration('vsMeet').get('serverUrl');
 
   const provider = {
     async resolveWebviewView(view) {
+      sidebar = view;
       const { webview } = view;
       webview.options = { enableScripts: true, localResourceRoots: [media] };
 
-      const listener = webview.onDidReceiveMessage(message => {
-        if (message?.type !== 'review') return;
-        return webview.postMessage({ type: 'result', ...reviewSetup(message) });
+      const listener = webview.onDidReceiveMessage(async message => {
+        if (view !== sidebar) return;
+        switch (message?.type) {
+          case 'ready': return sync();
+          case 'enter': {
+            const { setup, errors } = reviewSetup(message);
+            if (errors) return webview.postMessage({ type: 'errors', errors });
+            return connection.enter(server(), setup);
+          }
+          case 'settings':
+            return vscode.commands.executeCommand('workbench.action.openSettings', 'vsMeet.serverUrl');
+          case 'moderate': return connection.moderate(message.id, message.decision);
+          case 'copy': {
+            const { phase, code } = connection.state;
+            const invite = formatRoomCode(code);
+            if (phase === 'active' && invite) {
+              await vscode.env.clipboard.writeText(invite);
+              return webview.postMessage({ type: 'copied' });
+            }
+            return;
+          }
+          case 'leave': {
+            const current = connection.state;
+            if (current.phase === 'active' && current.self === current.host) {
+              const answer = await vscode.window.showWarningMessage(
+                'End this room for everyone?', { modal: true }, 'End room');
+              if (answer !== 'End room' || connection.state.self !== current.self) return;
+            }
+            connection.leave();
+          }
+        }
       });
-      view.onDidDispose(() => listener.dispose());
+      const visibility = view.onDidChangeVisibility(() => { if (view.visible) sync(); });
+      view.onDidDispose(() => {
+        listener.dispose();
+        visibility.dispose();
+        if (sidebar === view) sidebar = undefined;
+      });
 
       const asset = name => webview.asWebviewUri(vscode.Uri.joinPath(media, name)).toString();
       const values = {
@@ -31,11 +70,13 @@ export function activate(context) {
         microphone: DEFAULT_MEDIA.microphone,
         camera: DEFAULT_MEDIA.camera,
       };
-      webview.html = (await template).replace(/{{(\w+)}}/g, (_, key) => String(values[key]));
+      const template = await readFile(vscode.Uri.joinPath(media, 'sidebar.html').fsPath, 'utf8');
+      webview.html = template.replace(/{{(\w+)}}/g, (_, key) => String(values[key]));
     },
   };
 
   context.subscriptions.push(
+    { dispose() { sidebar = undefined; connection.leave(); } },
     vscode.window.registerWebviewViewProvider(viewId, provider, {
       webviewOptions: { retainContextWhenHidden: true },
     }),
