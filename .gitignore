@@ -1,0 +1,25 @@
+# Local dependencies and build products
+node_modules/
+coverage/
+dist/
+out/
+*.vsix
+.vscode-test/
+.vscode-test-web/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Editor and runtime files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/settings.json
+recordings/
