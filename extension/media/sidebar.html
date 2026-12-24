@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src {{source}}; script-src 'nonce-{{nonce}}'; form-action 'none';">
+  <link rel="stylesheet" href="{{style}}">
+  <title>VS Meet</title>
+</head>
+<body>
+  <main>
+    <header>
+      <svg viewBox="0 0 32 32" aria-hidden="true" class="logo">
+        <path d="m8 9-5 7 5 7M24 9l5 7-5 7M12 12v8M16 6v20M20 11v10"/>
+      </svg>
+      <h1>VS Meet</h1>
+      <span class="badge">Local preview</span>
+    </header>
+    <form id="setup" novalidate>
+      <div class="modes" role="group" aria-label="Room action">
+        <button type="button" id="create" aria-pressed="true">Create Room</button>
+        <button type="button" id="join" aria-pressed="false">Join Room</button>
+      </div>
+      <label for="name">Display name</label>
+      <input id="name" type="text" autocomplete="off" maxlength="40" placeholder="Your name"
+        required aria-describedby="name-error">
+      <p class="error" id="name-error" role="alert"></p>
+      <div id="code-field" hidden>
+        <label for="code">Room code</label>
+        <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false"
+          placeholder="K7M-4XP-9QL" aria-describedby="code-error" disabled required>
+        <p class="error" id="code-error" role="alert"></p>
+      </div>
+      <fieldset>
+        <legend>Call preferences</legend>
+        <button type="button" class="device" role="switch" id="microphone" aria-checked="{{microphone}}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>
+          Microphone<span class="switch" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="device" role="switch" id="camera" aria-checked="{{camera}}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="14" rx="2"/><path d="m15 10 7-4v12l-7-4"/></svg>
+          Camera<span class="switch" aria-hidden="true"></span>
+        </button>
+      </fieldset>
+      <p class="hint">Preview only. Your devices stay off.</p>
+      <p class="error" id="form-error" role="alert"></p>
+      <button class="primary" type="submit"><span id="action">Preview host setup</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+      </button>
+    </form>
+    <section id="review" hidden aria-labelledby="title">
+      <h2 id="title" tabindex="-1"></h2>
+      <dl>
+        <div><dt>Display name</dt><dd id="person" dir="auto"></dd></div>
+        <div id="room"><dt>Room code</dt><dd id="room-id"></dd></div>
+        <div><dt>Microphone</dt><dd id="audio"></dd></div>
+        <div><dt>Camera</dt><dd id="video"></dd></div>
+      </dl>
+      <p id="status"></p>
+      <button id="back" class="primary" type="button">Edit setup</button>
+    </section>
+    <footer>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 5a3.5 3.5 0 0 1 0 6.5M18 14q4 1 4 6"/></svg>
+      Up to {{capacity}} people, including the host
+    </footer>
+  </main>
+  <script nonce="{{nonce}}" src="{{script}}"></script>
+</body>
+</html>

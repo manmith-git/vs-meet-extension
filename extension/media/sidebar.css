@@ -1,0 +1,86 @@
+* { box-sizing: border-box; }
+[hidden], .error:empty { display: none !important; }
+:root {
+  color-scheme: light dark;
+  --fg: var(--vscode-sideBar-foreground, var(--vscode-foreground));
+  --muted: var(--vscode-descriptionForeground);
+  --edge: var(--vscode-contrastBorder, color-mix(in srgb, var(--fg) 18%, transparent));
+  --tint: color-mix(in srgb, var(--fg) 6%, transparent);
+  --accent: var(--vscode-textLink-foreground);
+}
+body { margin: 0; padding: 0; color: var(--fg); line-height: 1.45; }
+main { max-width: 420px; margin: auto; padding: 20px 16px; }
+header, footer, button, .modes { display: flex; align-items: center; gap: 8px; }
+header { margin-bottom: 21px; flex-wrap: wrap; }
+h1, h2, p, dl, dd { margin: 0; }
+h1 { font-size: 1.36em; letter-spacing: -.035em; font-weight: 650; }
+h2 { font-size: 1.17em; }
+svg {
+  width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.logo { width: 30px; height: 30px; stroke-width: 2.4; color: var(--accent); }
+.badge {
+  margin-left: auto; font-size: .84em; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  padding: 3px 8px; border-radius: 12px;
+}
+button, input {
+  min-width: 0; width: 100%; font: inherit; color: inherit;
+  border: 1px solid transparent; border-radius: 5px; padding: 7px 9px;
+}
+button { cursor: pointer; background: transparent; justify-content: center; }
+button:hover { background: var(--vscode-list-hoverBackground); }
+:focus-visible { outline: 1px solid var(--vscode-focusBorder); outline-offset: 2px; }
+.modes { background: var(--tint); padding: 3px; gap: 4px; border-radius: 7px; }
+.modes button { flex: 1; font-size: .94em; padding: 6px 2px; color: var(--muted); }
+.modes [aria-pressed="true"] {
+  background: var(--vscode-editor-background); color: var(--fg); font-weight: 600;
+  border-color: var(--edge); box-shadow: 0 1px 3px #0001;
+}
+label, legend { font-weight: 600; font-size: .95em; }
+label { display: block; margin: 19px 0 6px; }
+input {
+  color: var(--vscode-input-foreground); background: var(--vscode-input-background);
+  border-color: var(--vscode-input-border, var(--edge));
+}
+input::placeholder { color: var(--vscode-input-placeholderForeground); }
+#code, #room-id { font-family: var(--vscode-editor-font-family); letter-spacing: .05em; }
+#code { text-transform: uppercase; }
+input[aria-invalid="true"] { border-color: var(--vscode-inputValidation-errorBorder); }
+.error { color: var(--vscode-errorForeground); margin-top: 6px; font-size: .94em; }
+fieldset { border: 0; padding: 0; margin: 23px 0 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 5px; }
+.device { padding: 9px 3px; gap: 10px; justify-content: flex-start; }
+.device svg { color: var(--muted); }
+.switch {
+  height: 17px; width: 30px; flex: none; border: 1px solid var(--edge);
+  border-radius: 20px; margin-left: auto; background: var(--tint); color: var(--fg);
+}
+.switch::before {
+  content: ""; display: block; width: 11px; height: 11px; border-radius: 50%;
+  margin: 2px; background: currentColor;
+}
+[aria-checked="true"] .switch, .primary {
+  background: var(--vscode-button-background); color: var(--vscode-button-foreground);
+  border-color: var(--vscode-contrastBorder, transparent);
+}
+[aria-checked="true"] .switch::before { margin-left: auto; }
+.primary { font-weight: 600; margin-top: 20px; min-height: 36px; }
+.primary:hover { background: var(--vscode-button-hoverBackground); }
+.hint, footer, #status, dt { font-size: .92em; color: var(--muted); }
+.hint { margin-top: 5px; }
+footer { margin-top: 19px; border-top: 1px solid var(--edge); padding-top: 15px; }
+dl { margin: 15px 0; }
+dl div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; padding: 8px 0; }
+dd { overflow-wrap: anywhere; font-weight: 600; }
+@media (max-width: 235px) {
+  main { padding: 14px 10px; }
+  .modes { flex-direction: column; }
+  .badge { margin-left: 0; }
+}
+@media (forced-colors: active) {
+  button, .switch, .modes [aria-pressed="true"] { border-color: ButtonText; }
+  [aria-pressed="true"], [aria-checked="true"] { outline: 1px solid Highlight; }
+  .switch::before { background: ButtonText; }
+}

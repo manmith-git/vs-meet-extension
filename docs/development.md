@@ -1,6 +1,6 @@
 # Development guide
 
-## Run Phase 1 locally
+## Run the project locally
 
 Install Git and Node.js 24 with npm. Open a terminal in the repository root.
 
@@ -23,11 +23,11 @@ A successful run ends with zero failing tests. The checks use Node's built-in te
 | [tests](../tests/repository.test.js) | Automated checks for the repository and settings |
 | [docs](architecture.md) | Architecture and contributor setup |
 
-The first three directories describe boundaries for future code. The current npm package is a private development package to prevent accidental publication to npm. The source is public under the MIT license.
+The root package is the VS Code extension. Its private flag prevents accidental npm publication. The source is public under the MIT license.
 
 ## Phase 2 acceptance checklist
 
-1. Open a disposable folder in a VS Code Extension Development Host.
+1. Open the repository root in desktop VS Code 1.100 or newer. Press F5 and select **Run VS Meet** to launch a development window with the test folder.
 2. Find VS Meet in the Activity Bar and navigate the sidebar with Tab and Enter.
 3. Enter a display name and switch between Create Room and Join Room without losing the name.
 4. Verify that an empty name and a malformed room code produce accessible validation messages.

@@ -4,7 +4,7 @@
 
 Imagine inviting a teammate to fix a bug. You select a project folder, share a room code and approve their request. They open the file in their own editor, you talk through the problem, and both of you can edit the same function.
 
-**Phase 1 · Repository setup** — The project includes documentation, shared room settings and automated checks. The extension, server and meeting UI are planned. There is no installable extension yet.
+**Phase 2 · Sidebar preview** — Open the checkout in desktop VS Code and press F5. In the development window, run **VS Meet: Open Room Setup**. Create and Join validate your details locally. Calls and shared workspaces are still planned.
 
 [Session flowchart](docs/architecture.md) · [Roadmap](ROADMAP.md) · [Development setup](docs/development.md) · [Contributing](CONTRIBUTING.md)
 
@@ -34,7 +34,7 @@ These checks verify the repository and shared defaults. They do not start a meet
 
 ## Get involved
 
-The [next milestone](ROADMAP.md) is a keyboard-accessible VS Code sidebar. See the [development guide](docs/development.md) for the project layout and the first acceptance checks.
+The [next milestone](ROADMAP.md) is room management. See the [development guide](docs/development.md) for the project layout and acceptance checks.
 
 Read the [community guidelines](CODE_OF_CONDUCT.md) before contributing. Use the [security policy](SECURITY.md) to report a vulnerability privately.
 

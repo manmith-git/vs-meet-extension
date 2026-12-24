@@ -1,6 +1,25 @@
 {
   "name": "vs-meet-extension",
-  "version": "0.0.0",
+  "version": "0.2.0",
+  "displayName": "VS Meet",
+  "publisher": "manmith-git",
+  "categories": ["Other"],
+  "main": "./extension/src/extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "vsMeet.open", "title": "Open Room Setup", "category": "VS Meet" }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        { "id": "vsMeet", "title": "VS Meet", "icon": "extension/media/meet.svg" }
+      ]
+    },
+    "views": {
+      "vsMeet": [
+        { "id": "vsMeet.setup", "name": "Room setup", "type": "webview" }
+      ]
+    }
+  },
   "private": true,
   "description": "Open-source voice, video and shared coding for small teams in VS Code.",
   "license": "MIT",
@@ -10,7 +29,8 @@
     "url": "git+https://github.com/manmith-git/vs-meet-extension.git"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=24",
+    "vscode": "^1.100.0"
   },
   "scripts": {
     "test": "node --test",
