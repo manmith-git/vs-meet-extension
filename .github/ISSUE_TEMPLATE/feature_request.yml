@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a change to the collaboration experience.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe a specific moment in a coding session.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should VS Meet help?
+      description: Include what the host and guests would experience.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How could a contributor verify it?
