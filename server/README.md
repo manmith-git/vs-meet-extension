@@ -20,7 +20,7 @@ Use one trusted server for the whole team. A room code identifies a room only on
 | `room:moderate` | Host to server | Approve or deny a pending request by its server-issued ID. |
 | `room:closed` | Server to client | Give a reason for denial, timeout, a full room or host departure. |
 | `voice:join`, `voice:leave` | Member to server | Assign or revoke a voice ID without changing room membership. |
-| `voice:mute` | Member to server | Publish the member's reported mute state in the roster. |
+| `voice:mute`, `voice:camera` | Member to server | Publish the member's reported device states in the roster. |
 | `voice:signal` | Member via server to peer | Forward an offer, answer, candidate or restart request between current voice IDs in one room. |
 | Disconnect | Either direction | Remove the guest or cancel the request. A host disconnect closes the room for everyone. |
 
@@ -34,4 +34,4 @@ The [Blueprint](../render.yaml) defines one Node web service in Singapore. It bi
 
 For a controlled deployment, use the branch containing the Blueprint and review the free plan and workspace limits before applying it. Use the resulting HTTPS origin in **Room server settings** on every machine. Allow up to 90 seconds for the initial connection to a sleeping HTTPS instance. Cancel stops the attempt. A deployment or restart clears rooms, so create a new code afterward.
 
-The service limits signaling per socket. Room creation is unauthenticated. Add access controls and connection rate limits before opening it to the public. The server can see SDP and ICE candidates, which can contain network addresses. Keep those details out of logs.
+This preview limits signaling per socket and allows at most 200 simultaneous connections and 240 new connection attempts per minute across the instance. Room creation is unauthenticated. Use disposable test rooms with trusted peers and add authentication before production use. The server can see SDP and ICE candidates, which can contain network addresses. Keep those details out of logs.

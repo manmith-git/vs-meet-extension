@@ -5,6 +5,14 @@ import { io } from 'socket.io-client';
 import { serverOrigin } from '../extension/src/connection.js';
 import { fixture, until } from './fixture.js';
 
+test('connection limits refuse extra attempts while existing rooms remain active', async t => {
+  const { host, guest } = await fixture(t, { connectionLimit: 1 });
+  const extra = guest('Extra');
+  await until(() => extra.state.phase === 'idle');
+  assert.match(extra.state.notice, /Cannot reach/);
+  assert.equal(host.state.phase, 'active');
+});
+
 test('room server URLs allow TLS and loopback development only', () => {
   assert.equal(serverOrigin('https://meet.example/'), 'https://meet.example');
   assert.equal(serverOrigin('http://localhost:3737'), 'http://localhost:3737');

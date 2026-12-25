@@ -31,7 +31,7 @@ test('voice links require admission, the correct origin and a one-time fragment'
   assert.equal(await pending.openVoice(), undefined);
   const address = new URL(await host.openVoice());
   const response = await fetch(address);
-  assert.match(response.headers.get('permissions-policy'), /camera=\(\)/);
+  assert.equal(response.headers.get('permissions-policy'), 'camera=(self), microphone=(self)');
   const body = await response.text();
   assert.ok(!body.includes(address.hash.slice(1)));
   for (const path of ['/call.js', '/mesh.js', '/call.css', '/socket.io/socket.io.js']) {
@@ -92,6 +92,38 @@ test('signals reach only the intended current voice peer within the same room', 
   assert.deepEqual(target.signals, [{ from, to, data }]);
   assert.deepEqual(outsider.signals, []);
   assert.deepEqual(sender.signals, []);
+});
+
+test('camera state is opt-in, independent of audio and reset on rejoining', async t => {
+  const { host, admit } = await fixture(t);
+  const guest = await admit('Guest');
+  const first = await call(t, host);
+  const second = await call(t, guest);
+  assert.ok(second.roster.people.every(p => p.camera === false));
+  first.emit('camera', true);
+  second.emit('camera', 'true');
+  second.emit('muted', false);
+  await until(() => second.roster.people[0].camera && !first.roster.people[1].muted);
+  assert.deepEqual(first.roster.people.map(p => [p.camera, p.muted]), [[true, true], [false, false]]);
+  const stop = once(first, 'stopCamera');
+  host.stopCamera();
+  await stop;
+  first.emit('camera', false);
+  await until(() => !second.roster.people[0].camera);
+  assert.equal(second.roster.people[1].muted, false);
+  first.emit('camera', true);
+  const next = await call(t, host);
+  assert.equal(next.roster.people[0].camera, false);
+});
+
+test('video offers above the former voice-only size limit reach the right participant', async t => {
+  const { host, admit } = await fixture(t);
+  const a = await call(t, host);
+  const b = await call(t, await admit('Guest'));
+  const data = { type: 'offer', sdp: 'a'.repeat(12 * 1024) };
+  a.emit('signal', { from: a.roster.self, to: b.roster.self, data });
+  await until(() => b.signals.length === 1);
+  assert.deepEqual(b.signals[0].data, data);
 });
 
 test('ICE defaults use STUN only and optional relay configuration stays local', () => {

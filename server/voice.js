@@ -16,7 +16,7 @@ function budget(limit) {
 function signalData(data) {
   if (data?.type === 'restart') return { type: 'restart' };
   if (['offer', 'answer'].includes(data?.type) &&
-      typeof data.sdp === 'string' && data.sdp.length <= 7000) {
+      typeof data.sdp === 'string' && data.sdp.length <= 24 * 1024) {
     return { type: data.type, sdp: data.sdp };
   }
   if (typeof data?.candidate === 'string' && data.candidate.length <= 1024 &&
@@ -36,7 +36,7 @@ export function registerVoice(person, publish) {
   socket.on('voice:join', () => {
     if (!admitted() || person.voice) return;
     if (!allowChange()) return socket.emit('voice:busy');
-    person.voice = { id: randomUUID(), muted: true };
+    person.voice = { id: randomUUID(), muted: true, camera: false };
     publish(person.room);
   });
   socket.on('voice:leave', () => {
@@ -44,12 +44,15 @@ export function registerVoice(person, publish) {
     person.voice = null;
     publish(person.room);
   });
-  socket.on('voice:mute', muted => {
-    if (!admitted() || !person.voice || typeof muted !== 'boolean' ||
-        muted === person.voice.muted || !allowChange()) return;
-    person.voice.muted = muted;
-    publish(person.room);
-  });
+  for (const [event, field] of [['voice:mute', 'muted'], ['voice:camera', 'camera']]) {
+    socket.on(event, value => {
+      if (!admitted() || !person.voice || typeof value !== 'boolean' ||
+          value === person.voice[field]) return;
+      if (!allowChange()) return socket.emit('voice:busy');
+      person.voice[field] = value;
+      publish(person.room);
+    });
+  }
   socket.on('voice:signal', message => {
     if (!admitted() || !person.voice || !allowSignal()) return;
     // IDs rotate on every voice join. Never relay stale offers into a new call.

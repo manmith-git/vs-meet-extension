@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { Server } from 'socket.io';
+import { MAX_SIGNAL_BYTES } from '../../shared/constants.js';
 
 const assets = fileURLToPath(new URL('../../meeting/', import.meta.url));
 
@@ -31,7 +32,7 @@ export async function createVoiceBridge(room, onClose, config = iceConfig()) {
     res.set({
       'Cache-Control': 'no-store',
       'Referrer-Policy': 'no-referrer',
-      'Permissions-Policy': 'camera=(), microphone=(self)',
+      'Permissions-Policy': 'camera=(self), microphone=(self)',
       'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; " +
         "media-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; connect-src 'self' " +
         origin.replace('http:', 'ws:'),
@@ -44,7 +45,7 @@ export async function createVoiceBridge(room, onClose, config = iceConfig()) {
   }
 
   const local = new Server(http, {
-    transports: ['websocket'], maxHttpBufferSize: 8192, connectTimeout: 5000,
+    transports: ['websocket'], maxHttpBufferSize: MAX_SIGNAL_BYTES, connectTimeout: 5000,
     pingInterval: 5000, pingTimeout: 7000,
     allowRequest: (req, done) => done(null, req.headers.origin === origin &&
       'http://' + req.headers.host === origin),
@@ -82,6 +83,7 @@ export async function createVoiceBridge(room, onClose, config = iceConfig()) {
     tab.once('disconnect', close);
     tab.on('signal', data => { if (!closed) room.emit('voice:signal', data); });
     tab.on('muted', muted => { if (!closed) room.emit('voice:mute', muted); });
+    tab.on('camera', enabled => { if (!closed) room.emit('voice:camera', enabled); });
     tab.emit('config', config);
     room.on('room:state', state);
     room.on('voice:signal', signal);
@@ -93,5 +95,9 @@ export async function createVoiceBridge(room, onClose, config = iceConfig()) {
   await once(http, 'listening');
   origin = 'http://127.0.0.1:' + http.address().port;
   timer = setTimeout(close, 60_000);
-  return { url: origin + '/#' + token, close, mute: () => tab?.emit('mute') };
+  return {
+    url: origin + '/#' + token, close,
+    mute: () => tab?.emit('mute'),
+    stopCamera: () => tab?.emit('stopCamera'),
+  };
 }

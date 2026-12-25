@@ -49,7 +49,7 @@ code --new-window --user-data-dir .vscode-test/guest --extensionDevelopmentPath=
 
 Run `node --test tests/rooms.test.js` to exercise more clients, including simultaneous approvals and replacement of a departed guest. See [server configuration](../server/README.md) for testing across machines.
 
-## Phase 4 voice checks
+## Phase 5 call checks
 
 Run `npm run check` for the room and voice protocol tests. For an optional WebRTC test, pass the path of an installed Chromium-based browser. This example uses Edge on Windows.
 
@@ -57,19 +57,20 @@ Run `npm run check` for the room and voice protocol tests. For an optional WebRT
 node scripts/voice-smoke.js "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 ```
 
-The script creates a disposable profile, opens four local tabs, uses fake microphones and disables sound output. It simulates a permission denial, checks inbound audio energy from three peers per tab, requests ICE restarts, mutes one participant and checks that ending the room releases every track. It uses no STUN or TURN servers.
+The script creates a disposable profile, opens four local tabs, uses fake cameras and microphones and disables sound output. It simulates a permission denial, checks decoded video frames and audio energy from three peers per tab, requests ICE restarts, stops one camera, checks continued audio, mutes one participant and checks that ending the room releases every track. It uses no STUN or TURN servers.
 
 ### Manual acceptance
 
 1. Follow the room checks with one host and three guests. Use a shared HTTPS server, two networks and headphones.
-2. Select **Join voice** in each sidebar. Check that each participant sees four people, starts muted and can hear others after they unmute. Verify **Enable sound** if autoplay is blocked.
+2. Select **Join call** in each sidebar. Check that each participant sees four people, starts muted and can hear others after they unmute. Verify **Enable sound** if autoplay is blocked.
 3. Deny one microphone prompt. Confirm that participant can listen and remain in the room. Grant access to speak and verify independent mute from both the tab and sidebar.
-4. Switch to a source file, confirm background audio and return to voice. Try **Move voice to browser**. Confirm the new tab starts muted and the old input stops.
-5. Interrupt a media path while keeping signaling connected. Verify recovery. Close one tab and rejoin from the sidebar without consuming an extra seat. End the room and check microphone indicators.
-6. Repeat with [relay-only settings](../meeting/README.md) on each computer. Record the OS, VS Code version and results without logging credentials, SDP or addresses.
+4. Select **Start video** on each device. Check the 2×2 layout and mirrored self-preview. Stop one camera from the sidebar and verify that the camera indicator disappears, the other tiles remain active and everyone can still hear each other. Test a denied camera prompt too.
+5. Switch to a source file, confirm background audio and return to voice. Try **Move call to browser**. Confirm the new tab starts muted and the old input stops.
+6. Interrupt a media path while keeping signaling connected. Verify recovery. Close one tab and rejoin from the sidebar without consuming an extra seat. End the room and check microphone indicators.
+7. Repeat with [relay-only settings](../meeting/README.md) on each computer. Record the OS, VS Code version and results without logging credentials, SDP or addresses.
 
 ### Local verification on 25 December 2026
 
-On Windows with VS Code 1.151.1 the integrated browser opened muted and closing its tab preserved the room. Edge 159 passed the four-tab test on loopback. Physical microphones, background playback, separate networks and a real TURN relay still need manual verification.
+On Windows with VS Code 1.151.1 the integrated browser opened muted and closing its tab preserved the room. Edge 159 decoded all twelve inbound video streams and received audio from every peer on loopback with synthetic devices. Physical cameras and microphones, background playback, separate networks and a real TURN relay still need manual verification.
 
 [Return to the README](../README.md)

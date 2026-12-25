@@ -17,7 +17,7 @@ const root = resolve(import.meta.dirname, '..');
 const parent = join(root, '.vscode-test');
 mkdirSync(parent, { recursive: true });
 const copy = mkdtempSync(join(parent, 'voice-'));
-for (const folder of ['extension/src', 'meeting']) {
+for (const folder of ['extension/src', 'meeting', 'shared']) {
   cpSync(join(root, folder), join(copy, folder), { recursive: true });
 }
 const page = join(copy, 'meeting/call.js');
@@ -28,6 +28,8 @@ const clients = [];
 let browser;
 const heard = new Set();
 const stopped = new Set();
+const released = new Set();
+const continuous = new Set();
 
 async function waitFor(check, seconds = 15) {
   const deadline = Date.now() + seconds * 1000;
@@ -64,25 +66,30 @@ try {
   ], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
   await once(browser, 'spawn');
   createInterface({ input: browser.stderr }).on('line', line => {
-    const result = line.match(/VS_MEET_CHECK (heard|stopped|ready|denied|restarted)/)?.[1];
+    const result = line.match(/VS_MEET_CHECK (heard|stopped|ready|denied|restarted|released|continuous)/)?.[1];
     if (!result) return;
     const i = links.findIndex(url => line.includes(new URL(url).origin + '/'));
     if (i < 0) return;
     console.log('Peer', i, result);
     if (result === 'restarted') heard.add(i);
     if (result === 'stopped') stopped.add(i);
+    if (result === 'released') released.add(i);
+    if (result === 'continuous') continuous.add(i);
   });
   await waitFor(() => clients[0].state.members.every(m => m.voice), 20);
   await waitFor(() => {
     if (browser.exitCode !== null) throw new Error('Browser exited early.');
     return heard.size === 4;
   }, 45);
+  clients[2].stopCamera();
+  await waitFor(() => released.has(2) && continuous.size === 4);
+  assert.deepEqual(clients[0].state.members.map(p => p.voice.camera), [true, true, false, true]);
   clients[1].muteVoice();
   await waitFor(() => stopped.has(1) && clients[0].state.members[1].voice.muted);
   assert.deepEqual(clients[0].state.members.map(p => p.voice.muted), [false, true, false, false]);
   clients[0].leave();
-  await waitFor(() => stopped.size === 4 && clients.every(c => c.state.phase === 'idle'));
-  console.log('Passed: 12 inbound audio streams, ICE restart, independent mute and device release.');
+  await waitFor(() => stopped.size === 4 && released.size === 4 && clients.every(c => c.state.phase === 'idle'));
+  console.log('Passed: 12 audio and 12 video streams, ICE restart, camera off with continuous audio, mute and cleanup.');
 } finally {
   for (const client of clients) client.leave();
   browser?.kill();

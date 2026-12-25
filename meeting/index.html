@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>VS Meet · Voice</title>
+  <title>VS Meet · Call</title>
   <link rel="stylesheet" href="/call.css">
 </head>
 <body>
@@ -12,20 +12,30 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m8 9-5 7 5 7M24 9l5 7-5 7M12 12v8M16 6v20M20 11v10"/></svg>
       <strong>VS Meet</strong><span id="count">Connecting</span>
     </header>
-    <h1 id="summary" role="status">Joining voice…</h1>
-    <section id="people" aria-label="People in voice"></section>
+    <h1 id="summary" role="status">Joining call…</h1>
+    <section id="people" aria-label="People in call"></section>
     <template id="person">
       <article>
+        <video autoplay muted playsinline aria-hidden="true"></video>
         <div class="avatar" aria-hidden="true"></div>
-        <bdi></bdi>
-        <small></small>
+        <div class="caption"><bdi></bdi><small></small></div>
       </article>
     </template>
     <p id="notice" role="status"></p>
     <div id="controls">
       <button id="listen" hidden>Enable sound</button>
-      <button id="mic" disabled>Unmute</button>
-      <button id="leave">Leave voice</button>
+      <button id="mic" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>
+        <span>Unmute</span>
+      </button>
+      <button id="camera" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="14" rx="2"/><path d="m15 10 7-4v12l-7-4"/></svg>
+        <span>Start video</span>
+      </button>
+      <button id="leave">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 14q10-10 20 0l-3 4-4-3v-3q-3-1-6 0v3l-4 3z"/></svg>
+        Leave call
+      </button>
     </div>
   </main>
   <script src="/socket.io/socket.io.js"></script>

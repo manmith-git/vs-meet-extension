@@ -96,6 +96,7 @@ export function createConnection(update) {
   return {
     enter, leave, openVoice, stopVoice,
     muteVoice() { bridge?.mute(); },
+    stopCamera() { bridge?.stopCamera(); },
     get state() { return state; },
     moderate(id, decision) {
       if (state.phase === 'active' && state.self === state.host &&

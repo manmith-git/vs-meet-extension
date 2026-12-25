@@ -3,7 +3,7 @@
   const byId = id => document.getElementById(id);
   const setup = byId('setup');
   const session = byId('session');
-  const devices = ['microphone', 'camera'];
+  const devices = ['microphone'];
   let mode = 'create';
 
   function showError(field, message = '') {
@@ -42,7 +42,7 @@
     vscode.postMessage({
       type: 'enter', mode, name: byId('name').value,
       code: mode === 'join' ? byId('code').value : '',
-      microphone: enabled('microphone'), camera: enabled('camera'),
+      microphone: enabled('microphone'), camera: false,
     });
   });
 
@@ -68,9 +68,10 @@
     byId('voice').hidden = Boolean(voice);
     byId('hangup').hidden = !voice;
     byId('mute').hidden = !voice || voice.muted;
-    byId('external').textContent = voice ? 'Move voice to browser' : 'Open voice in browser';
+    byId('stopCamera').hidden = !voice?.camera;
+    byId('external').textContent = voice ? 'Move call to browser' : 'Open call in browser';
     byId('voice-hint').textContent = voice
-      ? 'Use the voice tab to unmute. Leaving voice keeps your seat.'
+      ? 'Start your camera or microphone in the call tab. Leaving the call keeps your seat.'
       : 'Join muted. A direct call can reveal your IP address to peers.';
     byId('members').replaceChildren(...state.members.map(person => {
       const row = rowFor(person);
@@ -78,7 +79,8 @@
       if (person.voice) {
         const status = document.createElement('span');
         status.className = 'voice-status';
-        status.textContent = person.voice.muted ? 'Muted' : 'Mic on';
+        status.textContent = (person.voice.muted ? 'Muted' : 'Mic on') +
+          (person.voice.camera ? ' · Video on' : '');
         row.append(status);
       }
       if (person.id === state.host) {
@@ -160,7 +162,7 @@
       copyTimer = setTimeout(() => { byId('copy').textContent = 'Copy'; }, 1600);
     }
   });
-  for (const type of ['copy', 'settings', 'leave', 'voice', 'external', 'mute', 'hangup']) {
+  for (const type of ['copy', 'settings', 'leave', 'voice', 'external', 'mute', 'stopCamera', 'hangup']) {
     byId(type).addEventListener('click', () => vscode.postMessage({ type }));
   }
   vscode.postMessage({ type: 'ready' });

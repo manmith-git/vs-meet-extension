@@ -34,7 +34,7 @@ export function activate(context) {
       if (!await vscode.env.openExternal(vscode.Uri.parse(url))) throw new Error('Browser unavailable');
     } catch {
       connection.stopVoice();
-      vscode.window.showErrorMessage('Could not open voice. Check your ICE settings or try the external browser.');
+      vscode.window.showErrorMessage('Could not open the call. Check your ICE settings or try the external browser.');
     }
   }
   const sync = () => sendState(connection.state);
@@ -60,6 +60,7 @@ export function activate(context) {
           case 'voice': return launchVoice(false);
           case 'external': return launchVoice(true);
           case 'mute': return connection.muteVoice();
+          case 'stopCamera': return connection.stopCamera();
           case 'hangup': return connection.stopVoice();
           case 'settings':
             return vscode.commands.executeCommand('workbench.action.openSettings', 'vsMeet.serverUrl');
@@ -99,7 +100,6 @@ export function activate(context) {
         source: webview.cspSource,
         capacity: MAX_PARTICIPANTS,
         microphone: DEFAULT_MEDIA.microphone,
-        camera: DEFAULT_MEDIA.camera,
       };
       const template = await readFile(vscode.Uri.joinPath(media, 'sidebar.html').fsPath, 'utf8');
       webview.html = template.replace(/{{(\w+)}}/g, (_, key) => String(values[key]));

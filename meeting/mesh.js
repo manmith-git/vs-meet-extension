@@ -1,14 +1,19 @@
-// One transceiver per pair, even when both participants are listening only.
+// Reserve both media channels even when both participants are listening only.
 // The lower voice ID always offers, including after an ICE failure.
-export function createMesh(self, config, send, onStatus, onBlocked) {
+export function createMesh(self, config, send, onStatus, onBlocked, onVideo) {
   const peers = new Map();
-  let microphone = null;
+  const tracks = { audio: null, video: null };
+
+  async function setTrack(kind, track) {
+    tracks[kind] = track;
+    await Promise.all(Array.from(peers.values(), peer => peer.senders[kind]?.replaceTrack(track)));
+  }
 
   function connect(id) {
     const pc = new RTCPeerConnection(config);
     const audio = new Audio();
     const initiator = self < id;
-    const peer = { pc, audio, queue: Promise.resolve(), pending: [], attempts: 0 };
+    const peer = { pc, audio, senders: {}, queue: Promise.resolve(), pending: [], attempts: 0 };
     peers.set(id, peer);
     const active = () => peers.get(id) === peer;
     const emit = data => { if (active()) send({ from: self, to: id, data }); };
@@ -21,9 +26,10 @@ export function createMesh(self, config, send, onStatus, onBlocked) {
 
     async function offer(restart) {
       if (pc.signalingState !== 'stable') return;
-      if (!peer.sender) {
-        peer.sender = pc.addTransceiver('audio', { direction: 'sendrecv' }).sender;
-        await peer.sender.replaceTrack(microphone);
+      for (const kind of Object.keys(tracks)) {
+        if (peer.senders[kind]) continue;
+        peer.senders[kind] = pc.addTransceiver(kind, { direction: 'sendrecv' }).sender;
+        await peer.senders[kind].replaceTrack(tracks[kind]);
       }
       await pc.setLocalDescription(await pc.createOffer({ iceRestart: restart }));
       emit(pc.localDescription.toJSON());
@@ -31,7 +37,7 @@ export function createMesh(self, config, send, onStatus, onBlocked) {
 
     function retry() {
       if (!active() || peer.timer) return;
-      if (peer.attempts >= 3) return onStatus(id, 'Rejoin voice to retry');
+      if (peer.attempts >= 3) return onStatus(id, 'Rejoin call to retry');
       onStatus(id, 'Reconnecting');
       peer.timer = setTimeout(() => {
         peer.timer = null;
@@ -52,10 +58,13 @@ export function createMesh(self, config, send, onStatus, onBlocked) {
         if (initiator !== (data.type === 'answer')) return;
         await pc.setRemoteDescription(data);
         if (!initiator) {
-          const channel = pc.getTransceivers().find(t => t.receiver.track.kind === 'audio');
-          channel.direction = 'sendrecv';
-          peer.sender = channel.sender;
-          await peer.sender.replaceTrack(microphone);
+          for (const channel of pc.getTransceivers()) {
+            const kind = channel.receiver.track.kind;
+            if (!Object.hasOwn(tracks, kind) || peer.senders[kind]) continue;
+            channel.direction = 'sendrecv';
+            peer.senders[kind] = channel.sender;
+            await channel.sender.replaceTrack(tracks[kind]);
+          }
           await pc.setLocalDescription(await pc.createAnswer());
           emit(pc.localDescription.toJSON());
         }
@@ -71,7 +80,13 @@ export function createMesh(self, config, send, onStatus, onBlocked) {
       if (candidate) emit(candidate.toJSON());
     };
     pc.ontrack = ({ track }) => {
-      if (track.kind !== 'audio' || !active()) return;
+      if (!active()) return;
+      if (track.kind === 'video') {
+        const show = () => { if (active()) onVideo(id, track.muted || track.readyState === 'ended' ? null : track); };
+        track.onunmute = track.onmute = track.onended = show;
+        show();
+        return;
+      }
       audio.srcObject = new MediaStream([track]);
       audio.play().catch(() => { if (active()) onBlocked(); });
     };
@@ -112,13 +127,11 @@ export function createMesh(self, config, send, onStatus, onBlocked) {
     receive({ from, to, data }) {
       if (to === self) peers.get(from)?.receive(data);
     },
-    async setMicrophone(track) {
-      microphone = track;
-      await Promise.all(Array.from(peers.values(), peer => peer.sender?.replaceTrack(track)));
-    },
+    setMicrophone: track => setTrack('audio', track),
+    setCamera: track => setTrack('video', track),
     play() {
       return Promise.all(Array.from(peers.values(), p => p.audio.srcObject && p.audio.play()));
     },
-    close() { update([]); microphone = null; },
+    close() { update([]); tracks.audio = tracks.video = null; },
   };
 }

@@ -4,6 +4,8 @@
 
 ### Added
 
+- Phase 5 four-person video calls, camera controls in the call and sidebar, device cleanup, server connection limits and a combined WebRTC audio and video test.
+
 - Phase 4 voice preview with listen-only entry, mute, browser fallback and a four-peer WebRTC audio check.
 - Render Free blueprint and initial connection retries for sleeping HTTPS servers.
 

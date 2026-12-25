@@ -39,21 +39,26 @@ A display name is a label. The server binds access to an approved session. Leavi
 
 ### Calls
 
-Four participants create six peer connections across the room, three per participant. The [voice page](../meeting/README.md) uses HTML, CSS and JavaScript in VS Code's integrated browser or an external browser. The extension forwards signaling over its approved session. The lower voice ID initiates each pair's connection. An audio transceiver allows people to listen before granting access and to switch tracks without rebuilding the call.
+Four participants create six peer connections across the room, three per participant. The [call page](../meeting/README.md) uses HTML, CSS and JavaScript in VS Code's integrated browser or an external browser. The extension forwards signaling over its approved session. The lower voice ID initiates each pair's connection. Each pair reserves separate audio and video transceivers. Replacing one track keeps the other active. Camera state travels with the roster so remote tiles can immediately return to an avatar when someone stops sharing.
 
 ```mermaid
 flowchart TD
-    A[Approved member] --> B[Open local voice tab]
+    A[Approved member] --> B[Open local call tab]
     B --> C{Valid one-time link?}
     C -->|No| D[Reopen from sidebar]
     D --> B
-    C -->|Yes| E[Join muted and connect peers]
-    E --> F[Listen only]
+    C -->|Yes| E[Join with devices off]
+    E --> F[Receive media]
     F -->|Unmute| G{Microphone allowed?}
     G -->|Yes| H[Send microphone track]
     G -->|No| F
     H -->|Mute| F
-    F --> J[Leave voice]
+    F -->|Start video| V{Camera allowed?}
+    V -->|Yes| W[Send camera track]
+    V -->|No| F
+    W -->|Stop video| F
+    W --> J
+    F --> J[Leave call]
     H --> J
     J --> K[Keep room seat]
 ```
