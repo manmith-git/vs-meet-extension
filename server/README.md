@@ -19,8 +19,19 @@ Use one trusted server for the whole team. A room code identifies a room only on
 | `room:state` | Server to client | Pending guests receive only the waiting state and code. Members receive the roster. Only the host receives pending requests. |
 | `room:moderate` | Host to server | Approve or deny a pending request by its server-issued ID. |
 | `room:closed` | Server to client | Give a reason for denial, timeout, a full room or host departure. |
+| `voice:join`, `voice:leave` | Member to server | Assign or revoke a voice ID without changing room membership. |
+| `voice:mute` | Member to server | Publish the member's reported mute state in the roster. |
+| `voice:signal` | Member via server to peer | Forward an offer, answer, candidate or restart request between current voice IDs in one room. |
 | Disconnect | Either direction | Remove the guest or cancel the request. A host disconnect closes the room for everyone. |
 
 The server accepts up to eight pending requests per room. A request expires after 60 seconds. Pending guests occupy no seats. Approval rechecks the [capacity](../shared/constants.js) before updating membership. At four participants, any remaining requests are rejected.
 
 This development service holds room state in memory. Restarting it clears all rooms. There is no account verification, automatic reconnection or persistent session storage. The server sees display names and room codes. It does not receive source files, audio or video.
+
+## Render Free configuration
+
+The [Blueprint](../render.yaml) defines one Node web service in Singapore. It binds to all interfaces on the platform port and checks `/health`. The local F5 configuration still uses loopback. No remote server is preconfigured in the extension.
+
+For a controlled deployment, use the branch containing the Blueprint and review the free plan and workspace limits before applying it. Use the resulting HTTPS origin in **Room server settings** on every machine. Allow up to 90 seconds for the initial connection to a sleeping HTTPS instance. Cancel stops the attempt. A deployment or restart clears rooms, so create a new code afterward.
+
+The service limits signaling per socket. Room creation is unauthenticated. Add access controls and connection rate limits before opening it to the public. The server can see SDP and ICE candidates, which can contain network addresses. Keep those details out of logs.

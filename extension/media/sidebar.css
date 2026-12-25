@@ -53,6 +53,10 @@ fieldset { border: 0; padding: 0; margin: 23px 0 0; min-width: 0; }
 legend { padding: 0; margin-bottom: 5px; }
 .device { padding: 9px 3px; gap: 10px; justify-content: flex-start; }
 .device svg { color: var(--muted); }
+button:disabled { opacity: .55; cursor: default; }
+#external { color: var(--accent); margin-top: 4px; }
+#hangup { border-color: var(--edge); margin-top: 8px; }
+.voice-status { font-size: .9em; color: var(--muted); }
 .switch {
   height: 17px; width: 30px; flex: none; border: 1px solid var(--edge);
   border-radius: 20px; margin-left: auto; background: var(--tint); color: var(--fg);

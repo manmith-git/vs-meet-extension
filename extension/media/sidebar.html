@@ -35,14 +35,14 @@
         <legend>Call preferences</legend>
         <button type="button" class="device" role="switch" id="microphone" aria-checked="{{microphone}}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-4 0h8"/></svg>
-          Microphone<span class="switch" aria-hidden="true"></span>
+          Join voice muted<span class="switch" aria-hidden="true"></span>
         </button>
-        <button type="button" class="device" role="switch" id="camera" aria-checked="{{camera}}">
+        <button type="button" class="device" role="switch" id="camera" aria-checked="{{camera}}" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="13" height="14" rx="2"/><path d="m15 10 7-4v12l-7-4"/></svg>
-          Camera<span class="switch" aria-hidden="true"></span>
+          Camera (coming soon)<span class="switch" aria-hidden="true"></span>
         </button>
       </fieldset>
-      <p class="hint">Preferences only. Calls and file sharing are unavailable.</p>
+      <p class="hint">Voice opens after admission. Only Unmute requests your microphone.</p>
       <p class="error" id="form-error" role="alert"></p>
       <button class="primary" type="submit"><span id="action">Create room</span>
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
@@ -62,7 +62,11 @@
         </div>
         <h3>Participants <span id="count"></span> / {{capacity}}</h3>
         <ul id="members" aria-live="polite"></ul>
-        <p class="hint">Room only. No devices or files are shared.</p>
+        <button id="voice" class="primary" type="button">Join voice</button>
+        <button id="mute" class="primary" type="button" hidden>Mute microphone</button>
+        <button id="hangup" type="button" hidden>Leave voice</button>
+        <button id="external" type="button">Open voice in browser</button>
+        <p class="hint" id="voice-hint"></p>
       </div>
       <button id="leave" class="primary" type="button">Cancel</button>
     </section>

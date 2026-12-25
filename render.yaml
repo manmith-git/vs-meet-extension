@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: vs-meet-rooms
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --ignore-scripts
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: "24.13.0"

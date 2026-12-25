@@ -64,9 +64,23 @@
     byId('status').textContent = host ? 'Share this code with teammates on the same server.' : '';
     byId('leave').textContent = host ? 'End room for everyone' : 'Leave room';
     byId('count').textContent = state.members.length;
+    const voice = state.members.find(p => p.id === state.self)?.voice;
+    byId('voice').hidden = Boolean(voice);
+    byId('hangup').hidden = !voice;
+    byId('mute').hidden = !voice || voice.muted;
+    byId('external').textContent = voice ? 'Move voice to browser' : 'Open voice in browser';
+    byId('voice-hint').textContent = voice
+      ? 'Use the voice tab to unmute. Leaving voice keeps your seat.'
+      : 'Join muted. A direct call can reveal your IP address to peers.';
     byId('members').replaceChildren(...state.members.map(person => {
       const row = rowFor(person);
       if (person.id === state.self) row.firstChild.append(' (you)');
+      if (person.voice) {
+        const status = document.createElement('span');
+        status.className = 'voice-status';
+        status.textContent = person.voice.muted ? 'Muted' : 'Mic on';
+        row.append(status);
+      }
       if (person.id === state.host) {
         const tag = document.createElement('span');
         tag.className = 'badge';
@@ -126,7 +140,8 @@
     } else {
       const waiting = phase === 'waiting';
       byId('title').textContent = waiting ? 'Waiting for approval' : 'Connecting…';
-      byId('status').textContent = waiting ? 'Request sent for ' + state.code + '.' : '';
+      byId('status').textContent = waiting ? 'Request sent for ' + state.code + '.' :
+        (state.remote ? 'A sleeping server may take about a minute to start.' : '');
       byId('leave').textContent = 'Cancel';
     }
     if (changed) byId('title').focus();
@@ -145,7 +160,7 @@
       copyTimer = setTimeout(() => { byId('copy').textContent = 'Copy'; }, 1600);
     }
   });
-  for (const type of ['copy', 'settings', 'leave']) {
+  for (const type of ['copy', 'settings', 'leave', 'voice', 'external', 'mute', 'hangup']) {
     byId(type).addEventListener('click', () => vscode.postMessage({ type }));
   }
   vscode.postMessage({ type: 'ready' });

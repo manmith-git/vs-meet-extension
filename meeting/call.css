@@ -1,0 +1,48 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; color: #edf3ff; background: #10141c;
+  font: 15px/1.5 system-ui, sans-serif; color-scheme: dark;
+}
+main { width: min(100%, 800px); margin: auto; padding: clamp(16px, 4vw, 40px); }
+header, #controls { display: flex; gap: 10px; align-items: center; }
+[hidden] { display: none !important; }
+svg {
+  width: 30px; stroke: #85bcff; stroke-width: 2.5; fill: none;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+strong { font-size: 18px; letter-spacing: -.5px; }
+#count { margin-left: auto; color: #b4c4da; font-variant-numeric: tabular-nums; }
+h1 { font-size: clamp(19px, 3vw, 25px); font-weight: 550; margin: 32px 0 20px; }
+#people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+article {
+  display: flex; align-items: center; justify-content: center; flex-direction: column;
+  padding: 22px 10px; min-height: clamp(170px, 27vh, 290px);
+  background: #1a202d; border: 1px solid #2d3749; border-radius: 15px;
+}
+article:only-child { grid-column: 1 / -1; }
+.avatar {
+  display: grid; place-items: center; border-radius: 50%; background: #324769;
+  color: #bfdaff; width: 64px; height: 64px; font-size: 26px; font-weight: 600;
+}
+.live .avatar { outline: 2px solid #58dab7; outline-offset: 4px; }
+bdi { font-weight: 600; margin: 16px 0 3px; overflow-wrap: anywhere; text-align: center; max-width: 100%; }
+small { color: #b4c4da; text-align: center; }
+.live small { color: #83e6c4; }
+#notice { color: #ffdb99; min-height: 1.5em; text-align: center; }
+#controls { justify-content: center; flex-wrap: wrap; }
+button {
+  border: 0; background: #303c50; color: #eef3ff; cursor: pointer;
+  min-width: 110px; padding: 12px 20px; border-radius: 24px; font: inherit; font-weight: 600;
+}
+#mic { background: #a5cdff; color: #0d2443; }
+#mic.live { background: #83e6c4; }
+#leave { color: #ffd2d6; background: #682935; }
+button:hover { filter: brightness(1.13); }
+button:disabled { opacity: .5; cursor: wait; }
+button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+@media (max-width: 430px) {
+  #people { grid-template-columns: 1fr; }
+  article { min-height: auto; display: grid; grid-template-columns: auto 1fr; padding: 14px; gap: 0 16px; }
+  .avatar { grid-row: span 2; width: 40px; height: 40px; font-size: 17px; }
+  bdi, small { margin: 0; text-align: left; }
+}

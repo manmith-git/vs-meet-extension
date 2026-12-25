@@ -11,7 +11,32 @@ export function activate(context) {
   const media = vscode.Uri.joinPath(context.extensionUri, 'extension', 'media');
   let sidebar;
   const sendState = state => sidebar?.webview.postMessage({ type: 'state', state });
-  const connection = createConnection(sendState);
+  let openOnAdmission = false;
+  const connection = createConnection(state => {
+    sendState(state);
+    if (state.phase === 'active' && openOnAdmission) {
+      openOnAdmission = false;
+      void launchVoice(false);
+    }
+    if (state.phase === 'idle') openOnAdmission = false;
+  });
+
+  async function launchVoice(external) {
+    try {
+      const url = await connection.openVoice();
+      if (!url) return;
+      if (!external) {
+        try {
+          await vscode.commands.executeCommand('workbench.action.browser.open', url);
+          return;
+        } catch { /* Older versions can use the system browser. */ }
+      }
+      if (!await vscode.env.openExternal(vscode.Uri.parse(url))) throw new Error('Browser unavailable');
+    } catch {
+      connection.stopVoice();
+      vscode.window.showErrorMessage('Could not open voice. Check your ICE settings or try the external browser.');
+    }
+  }
   const sync = () => sendState(connection.state);
   const server = () => vscode.workspace.getConfiguration('vsMeet').get('serverUrl');
 
@@ -28,8 +53,14 @@ export function activate(context) {
           case 'enter': {
             const { setup, errors } = reviewSetup(message);
             if (errors) return webview.postMessage({ type: 'errors', errors });
+            if (connection.state.phase !== 'idle') return;
+            openOnAdmission = setup.microphone;
             return connection.enter(server(), setup);
           }
+          case 'voice': return launchVoice(false);
+          case 'external': return launchVoice(true);
+          case 'mute': return connection.muteVoice();
+          case 'hangup': return connection.stopVoice();
           case 'settings':
             return vscode.commands.executeCommand('workbench.action.openSettings', 'vsMeet.serverUrl');
           case 'moderate': return connection.moderate(message.id, message.decision);

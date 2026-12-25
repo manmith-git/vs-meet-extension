@@ -4,6 +4,9 @@
 
 ### Added
 
+- Phase 4 voice preview with listen-only entry, mute, browser fallback and a four-peer WebRTC audio check.
+- Render Free blueprint and initial connection retries for sleeping HTTPS servers.
+
 - Phase 3 room server and live sidebar with host approvals, four seats, participant updates, code copying and cleanup.
 - Combined local debug launch and real Socket.IO integration tests.
 - Phase 2 sidebar, room form validation, device preferences and an F5 launch configuration.

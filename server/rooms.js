@@ -1,6 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { DEFAULT_MEDIA, MAX_PARTICIPANTS, ROOM_CODE_LENGTH } from '../shared/constants.js';
 import { formatRoomCode, reviewSetup } from '../shared/setup.js';
+import { registerVoice } from './voice.js';
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const full = 'Room is full (4/4).';
@@ -12,7 +13,9 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
 
   function publish(room) {
     const describe = ({ id, name }) => ({ id, name });
-    const members = Array.from(room.members.values(), describe);
+    const members = Array.from(room.members.values(), person => ({
+      ...describe(person), voice: person.voice ?? null,
+    }));
     for (const member of room.members.values()) {
       member.socket.emit('room:state', {
         phase: 'active', code: room.code, self: member.id,
@@ -54,6 +57,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
   io.on('connection', socket => {
     // Membership and privileges belong to this connection, never to a supplied ID.
     const person = { socket, id: randomUUID(), room: null };
+    registerVoice(person, publish);
     person.timer = setTimeout(() => close(person, 'Setup timed out.'), 15_000);
     socket.on('disconnect', () => {
       clearTimeout(person.timer);

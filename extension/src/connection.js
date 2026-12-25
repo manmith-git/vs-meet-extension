@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import { createVoiceBridge } from './voice.js';
 
 export function serverOrigin(value) {
   const url = new URL(value);
@@ -15,6 +16,32 @@ export function createConnection(update) {
   let socket;
   let state = { phase: 'idle' };
   let deadline;
+  let bridge;
+  let opening;
+
+  function stopVoice() {
+    opening = undefined;
+    bridge?.close();
+  }
+
+  async function openVoice(config) {
+    if (state.phase !== 'active' || opening) return;
+    stopVoice();
+    const current = socket;
+    const pending = createVoiceBridge(current, () => {
+      if (bridge === instance) bridge = undefined;
+    }, config);
+    opening = pending;
+    let instance;
+    try {
+      instance = await pending;
+      if (current !== socket || opening !== pending) return instance.close();
+      bridge = instance;
+      return instance.url;
+    } finally {
+      if (opening === pending) opening = undefined;
+    }
+  }
 
   function render(next) {
     state = next;
@@ -22,6 +49,7 @@ export function createConnection(update) {
   }
 
   function leave(notice = '') {
+    stopVoice();
     clearTimeout(deadline);
     const previous = socket;
     socket = undefined;
@@ -39,15 +67,23 @@ export function createConnection(update) {
       return leave('Set VS Meet Server URL to an HTTPS origin or local HTTP address.');
     }
 
-    render({ phase: 'connecting' });
+    const remote = origin.startsWith('https:');
+    render({ phase: 'connecting', remote });
     const client = io(origin, {
-      transports: ['websocket'], reconnection: false, autoConnect: false,
+      transports: ['websocket'], reconnection: remote, autoConnect: false,
+      reconnectionDelay: 1500, reconnectionDelayMax: 5000,
       forceNew: true, timeout: 8000,
     });
     socket = client;
-    deadline = setTimeout(() => leave('No response from the room server.'), 12_000);
-    client.once('connect', () => client.emit('room:enter', { mode, name, code }));
-    client.once('connect_error', () => leave('Cannot reach ' + origin + '. Check the server and try again.'));
+    // Allow a sleeping free instance to start. Never replay a room creation.
+    deadline = setTimeout(() => leave('No response from the room server.'), remote ? 90_000 : 12_000);
+    client.once('connect', () => {
+      client.io.reconnection(false);
+      client.emit('room:enter', { mode, name, code });
+    });
+    client.on('connect_error', () => {
+      if (!client.active || !remote) leave('Cannot reach ' + origin + '. Check the server and try again.');
+    });
     client.once('disconnect', () => leave('Connection lost. Start or join a room again.'));
     client.once('room:closed', reason => leave(String(reason)));
     client.on('room:state', next => {
@@ -58,7 +94,8 @@ export function createConnection(update) {
   }
 
   return {
-    enter, leave,
+    enter, leave, openVoice, stopVoice,
+    muteVoice() { bridge?.mute(); },
     get state() { return state; },
     moderate(id, decision) {
       if (state.phase === 'active' && state.self === state.host &&

@@ -4,7 +4,7 @@
 
 Imagine inviting a teammate to fix a bug. You select a project folder, share a room code and approve their request. They open the file in their own editor, you talk through the problem, and both of you can edit the same function.
 
-**Phase 3 · Live rooms** — Create a room, copy its code and approve guests in the VS Code sidebar. Everyone in the room sees the current participant list. Voice, video and shared editing are still planned.
+**Phase 4 · Voice preview** — Create a room, approve guests and talk inside VS Code. Join muted, listen without granting mic access and leave voice while keeping your room open. Video and shared editing are planned.
 
 [Session flowchart](docs/architecture.md) · [Roadmap](ROADMAP.md) · [Development setup](docs/development.md) · [Contributing](CONTRIBUTING.md)
 
@@ -13,7 +13,7 @@ Imagine inviting a teammate to fix a bug. You select a project folder, share a r
 | Area | Plan |
 | --- | --- |
 | Rooms | Four people including the host, nine-character room codes and host approval |
-| Calling | WebRTC mesh with up to three connections per person, STUN and TURN |
+| Calling | WebRTC mesh with up to three connections per person, STUN by default and optional TURN |
 | Meeting UI | HTML, CSS and vanilla JavaScript, with a 2×2 video grid |
 | Workspace | VS Code Explorer and native editors backed by a virtual file system |
 | Collaboration | Yjs for concurrent edits, cursor presence and selections |
@@ -38,12 +38,13 @@ The tests run temporary Socket.IO servers on loopback. They verify approval, the
 2. In the development window, run **VS Meet: Open Room Setup**. Enter a display name and select **Create room**.
 3. Copy the code. A guest on the same server can select **Join Room**, enter the code and request access.
 4. Select **Admit** or **Deny**. A guest can leave at any time. Ending the room or disconnecting the host invalidates the code.
+5. Choose **Join voice** in each sidebar. Select **Unmute** in the voice tab to speak. If sound is blocked, select **Enable sound**. See the [voice guide](meeting/README.md) for browser fallback and privacy details.
 
 The default server listens only on this computer. For multiple computers, use a shared HTTPS server and configure **Room server settings** on each client. See the [server guide](server/README.md).
 
 ## Get involved
 
-The [next milestone](ROADMAP.md) is voice calling. See the [development guide](docs/development.md) for the project layout and acceptance checks.
+The [roadmap](ROADMAP.md) calls for testing voice on two networks before video. See the [development guide](docs/development.md) for the project layout and acceptance checks.
 
 Read the [community guidelines](CODE_OF_CONDUCT.md) before contributing. Use the [security policy](SECURITY.md) to report a vulnerability privately.
 

@@ -39,7 +39,24 @@ A display name is a label. The server binds access to an approved session. Leavi
 
 ### Calls
 
-Four participants create six peer connections across the room, three per participant. The meeting client uses HTML, CSS and JavaScript. Start muted with the camera off. Denying device permission should leave workspace access available. Test permission prompts, background audio, device release and the external browser fallback before committing to a specific VS Code media surface.
+Four participants create six peer connections across the room, three per participant. The [voice page](../meeting/README.md) uses HTML, CSS and JavaScript in VS Code's integrated browser or an external browser. The extension forwards signaling over its approved session. The lower voice ID initiates each pair's connection. An audio transceiver allows people to listen before granting access and to switch tracks without rebuilding the call.
+
+```mermaid
+flowchart TD
+    A[Approved member] --> B[Open local voice tab]
+    B --> C{Valid one-time link?}
+    C -->|No| D[Reopen from sidebar]
+    D --> B
+    C -->|Yes| E[Join muted and connect peers]
+    E --> F[Listen only]
+    F -->|Unmute| G{Microphone allowed?}
+    G -->|Yes| H[Send microphone track]
+    G -->|No| F
+    H -->|Mute| F
+    F --> J[Leave voice]
+    H --> J
+    J --> K[Keep room seat]
+```
 
 ### Files and live edits
 
