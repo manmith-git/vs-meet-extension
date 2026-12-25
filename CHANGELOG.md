@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Room connections now work over HTTPS polling when a network blocks WebSocket upgrades. The sidebar identifies the server and reports connection errors during retries.
+
 ### Added
 
 - Phase 5 hosted and local server picker, four-person video calls, camera controls in the call and sidebar, device cleanup, server connection limits and a combined WebRTC audio and video test.

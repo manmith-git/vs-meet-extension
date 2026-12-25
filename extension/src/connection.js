@@ -21,6 +21,23 @@ export function serverOrigin(value) {
   return url.origin;
 }
 
+// Show known error categories without exposing proxy messages or credentials.
+export function connectionProblem(error) {
+  const detail = error?.description;
+  const cause = detail?.error ?? detail?.cause ?? detail;
+  const code = cause?.code ?? error?.code;
+  const http = Number.isInteger(detail) ? detail :
+    Number(cause?.message?.match(/Unexpected server response: (\d{3})/)?.[1]);
+  if (['ENOTFOUND', 'EAI_AGAIN'].includes(code)) return 'DNS could not resolve the server name.';
+  if (code === 'ECONNREFUSED') return 'The server refused the connection.';
+  if (code === 'ECONNRESET') return 'The connection was reset.';
+  if (['ETIMEDOUT', 'ENETUNREACH', 'EHOSTUNREACH'].includes(code) ||
+      error?.message === 'timeout') return 'The network request timed out.';
+  if (/CERT|TLS|SSL|SELF_SIGNED/.test(code)) return 'TLS certificate verification failed.';
+  if (http >= 400 && http < 600) return 'The server returned HTTP ' + http + '.';
+  return 'The connection handshake failed.';
+}
+
 // The extension host owns the connection even when the sidebar is hidden.
 export function createConnection(update) {
   let socket;
@@ -78,27 +95,40 @@ export function createConnection(update) {
     }
 
     const remote = origin.startsWith('https:');
-    render({ phase: 'connecting', remote });
+    let problem;
+    let attempts = 0;
+    render({ phase: 'connecting', remote, origin });
     const client = io(origin, {
-      transports: ['websocket'], reconnection: remote, autoConnect: false,
+      // Start over HTTP, upgrade in the background and keep polling if blocked.
+      transports: ['polling', 'websocket'], tryAllTransports: true,
+      reconnection: remote, autoConnect: false,
       reconnectionDelay: 1500, reconnectionDelayMax: 5000,
-      forceNew: true, timeout: 8000,
+      forceNew: true, timeout: remote ? 25_000 : 8000,
     });
     socket = client;
     // Allow a sleeping free instance to start. Never replay a room creation.
-    deadline = setTimeout(() => leave('No response from the room server.'), remote ? 90_000 : 12_000);
+    const failed = () => leave('Cannot reach ' + origin + '. ' +
+      (problem || 'No response from the room server.') +
+      (remote ? ' Check your network or server selection.' : ' Start VS Meet + local server or select VS Meet · Singapore.'));
+    deadline = setTimeout(failed, remote ? 90_000 : 12_000);
     client.once('connect', () => {
+      if (socket !== client) return;
+      clearTimeout(deadline);
+      deadline = setTimeout(() => leave('Connected, but the room server did not answer.'), 12_000);
       client.io.reconnection(false);
       client.emit('room:enter', { mode, name, code });
     });
-    client.on('connect_error', () => {
-      if (!client.active || !remote) leave('Cannot reach ' + origin + '. Check the server and try again.');
+    client.on('connect_error', error => {
+      if (socket !== client) return;
+      problem = connectionProblem(error);
+      if (!client.active || !remote) return failed();
+      render({ phase: 'connecting', remote, origin, problem, attempts: ++attempts });
     });
     client.once('disconnect', () => leave('Connection lost. Start or join a room again.'));
     client.once('room:closed', reason => leave(String(reason)));
     client.on('room:state', next => {
       clearTimeout(deadline);
-      render({ ...next, origin });
+      render({ ...next, origin, transport: client.io.engine.transport.name });
     });
     client.connect();
   }

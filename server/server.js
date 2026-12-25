@@ -14,7 +14,7 @@ export function createRoomServer(options) {
   let attempts = 0;
   const io = new Server(http, {
     serveClient: false,
-    transports: ['websocket'],
+    transports: ['polling', 'websocket'],
     maxHttpBufferSize: MAX_SIGNAL_BYTES,
     // The client runs in the Node extension host. Browser origins are not needed.
     allowRequest: (request, done) => {

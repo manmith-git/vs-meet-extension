@@ -2,8 +2,27 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { io } from 'socket.io-client';
-import { serverOrigin, roomServer } from '../extension/src/connection.js';
+import { connectionProblem, serverOrigin, roomServer } from '../extension/src/connection.js';
 import { fixture, until } from './fixture.js';
+
+test('host and guest can use a room when a proxy blocks WebSocket upgrades', async t => {
+  const { host, admit } = await fixture(t, { blockUpgrade: true });
+  const member = await admit('Guest');
+  await until(() => host.state.members.length === 2);
+  assert.equal(host.state.transport, 'polling');
+  assert.equal(member.state.transport, 'polling');
+  member.leave();
+  await until(() => host.state.members.length === 1);
+  assert.equal(host.state.transport, 'polling');
+});
+
+test('transport errors identify DNS, TLS and HTTP without disclosing raw details', () => {
+  const problem = code => connectionProblem({ description: { error: { code, message: 'secret' } } });
+  assert.match(problem('ENOTFOUND'), /DNS/);
+  assert.match(problem('CERT_HAS_EXPIRED'), /TLS/);
+  assert.match(connectionProblem({ description: 503 }), /HTTP 503/);
+  assert.doesNotMatch(problem('UNKNOWN'), /secret/);
+});
 
 test('connection limits refuse extra attempts while existing rooms remain active', async t => {
   const { host, guest } = await fixture(t, { connectionLimit: 1 });

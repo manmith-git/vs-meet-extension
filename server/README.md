@@ -4,7 +4,7 @@ Run `npm ci` and `npm start` from the repository root with Node.js 24. The defau
 
 ## Connect multiple computers
 
-Use one trusted server for the whole team. A room code identifies a room only on the server that created it.
+Use one trusted server for the whole team. A room code identifies a room only on the server that created it. The extension starts with HTTP long polling and upgrades to WebSocket when possible. Allow GET and POST on `/socket.io/` and disable proxy caching on that path. WebRTC media travels separately.
 
 1. On a Node host with WebSocket support, install from the root with `npm ci --ignore-scripts`. Start one process with `npm start`. Use the hosting platform's `PORT`. If its proxy requires a network listener, set `HOST=0.0.0.0` on the service and restrict direct access to the backend port.
 2. Configure a TLS endpoint with a valid certificate. Route `/socket.io/` to the server with WebSocket upgrades enabled and an idle timeout of at least 60 seconds. Use `/health` as the health check. Restrict access to the intended team and rate-limit new connections at the proxy before exposing the service.

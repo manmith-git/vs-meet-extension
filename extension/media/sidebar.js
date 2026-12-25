@@ -142,7 +142,8 @@
       const waiting = phase === 'waiting';
       byId('title').textContent = waiting ? 'Waiting for approval' : 'Connecting…';
       byId('status').textContent = waiting ? 'Request sent for ' + state.code + '.' :
-        (state.remote ? 'A sleeping server may take about a minute to start.' : '');
+        state.origin + ' · ' + (state.problem ? state.problem + ' Retrying (' + state.attempts + ').' :
+          state.remote ? 'A sleeping server may take about a minute to start.' : 'Checking the local server.');
       byId('leave').textContent = 'Cancel';
     }
     if (changed) byId('title').focus();
