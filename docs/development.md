@@ -73,4 +73,10 @@ The script creates a disposable profile, opens four local tabs, uses fake camera
 
 On Windows with VS Code 1.151.1 the integrated browser opened muted and closing its tab preserved the room. Edge 159 decoded all twelve inbound video streams and received audio from every peer on loopback with synthetic devices. Physical cameras and microphones, background playback, separate networks and a real TURN relay still need manual verification.
 
+## Phase 6 workspace checks
+
+Run `node --test tests/workspace.test.js tests/explorer.test.js` for preview filters, three guests, authorization, revocation, blocked WebSocket upgrades and read-only provider checks. Link fixtures need permission to create filesystem links. Windows reports a skip when the test account lacks permission.
+
+Choose **Test VS Meet workspace** in Run and Debug to exercise a real VS Code document using a synthetic local room. Follow the [workspace walkthrough](workspace.md) for a manual check. Confirm a guest cannot save to the share and that the host can stop sharing during a call.
+
 [Return to the README](../README.md)

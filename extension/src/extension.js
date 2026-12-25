@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { MAX_PARTICIPANTS, DEFAULT_MEDIA } from '../../shared/constants.js';
 import { reviewSetup, formatRoomCode } from '../../shared/setup.js';
+import { installExplorer } from './explorer.js';
 import { createConnection, roomServer, LOCAL_SERVER, HOSTED_SERVER } from './connection.js';
 
 const viewId = 'vsMeet.setup';
@@ -13,6 +14,7 @@ export function activate(context) {
   const sendState = state => sidebar?.webview.postMessage({ type: 'state', state });
   let openOnAdmission = false;
   const connection = createConnection(state => {
+    explorer.sync(state);
     sendState(state);
     if (state.phase === 'active' && openOnAdmission) {
       openOnAdmission = false;
@@ -20,6 +22,8 @@ export function activate(context) {
     }
     if (state.phase === 'idle') openOnAdmission = false;
   });
+
+  const explorer = installExplorer(vscode, context, connection);
 
   async function launchVoice(external) {
     try {
@@ -63,6 +67,9 @@ export function activate(context) {
             return connection.enter(roomServer(message.server, configured()), setup);
           }
           case 'voice': return launchVoice(false);
+          case 'share': return explorer.share();
+          case 'stopShare': return connection.workspace?.stop();
+          case 'browse': return explorer.browse();
           case 'external': return launchVoice(true);
           case 'mute': return connection.muteVoice();
           case 'stopCamera': return connection.stopCamera();

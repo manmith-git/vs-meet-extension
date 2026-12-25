@@ -1,0 +1,14 @@
+{
+  "name": "vs-meet-editor-check",
+  "publisher": "manmith-git",
+  "version": "0.0.1",
+  "private": true,
+  "engines": { "vscode": "^1.100.0" },
+  "contributes": {
+    "views": {
+      "explorer": [
+        { "id": "vsMeet.files", "name": "VS Meet · Shared files", "when": "vsMeet.browsing" }
+      ]
+    }
+  }
+}

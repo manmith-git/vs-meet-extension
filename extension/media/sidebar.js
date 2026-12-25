@@ -63,6 +63,16 @@
     byId('status').textContent = 'Connected to ' + state.origin;
     byId('leave').textContent = host ? 'End room for everyone' : 'Leave room';
     byId('count').textContent = state.members.length;
+    const available = state.workspace !== undefined;
+    const shared = Boolean(state.workspace);
+    byId('share').hidden = !available || !host || shared;
+    byId('stopShare').hidden = !host || !shared;
+    byId('browse').hidden = host || !shared;
+    byId('workspace-hint').textContent = !available
+      ? 'This server supports calls only. Use a Phase 6 server for files.'
+      : shared
+        ? host ? 'Sharing a read-only snapshot with admitted guests.' : 'Read-only snapshot from the host.'
+        : host ? 'Choose and review files before sharing.' : 'Waiting for the host to share files.';
     const voice = state.members.find(p => p.id === state.self)?.voice;
     byId('voice').hidden = Boolean(voice);
     byId('hangup').hidden = !voice;
@@ -167,7 +177,8 @@
       copyTimer = setTimeout(() => { byId('copy').textContent = 'Copy'; }, 1600);
     }
   });
-  for (const type of ['copy', 'settings', 'leave', 'voice', 'external', 'mute', 'stopCamera', 'hangup']) {
+  for (const type of ['copy', 'settings', 'leave', 'voice', 'external', 'mute', 'stopCamera', 'hangup',
+    'share', 'stopShare', 'browse']) {
     byId(type).addEventListener('click', () => vscode.postMessage({ type }));
   }
   vscode.postMessage({ type: 'ready' });

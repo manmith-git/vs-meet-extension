@@ -1,6 +1,6 @@
 {
   "name": "vs-meet-extension",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "extensionKind": ["ui"],
   "displayName": "VS Meet",
   "publisher": "manmith-git",
@@ -26,6 +26,13 @@
       ]
     },
     "views": {
+      "explorer": [
+        {
+          "id": "vsMeet.files",
+          "name": "VS Meet · Shared files",
+          "when": "vsMeet.browsing"
+        }
+      ],
       "vsMeet": [
         {
           "id": "vsMeet.setup",

@@ -65,6 +65,13 @@
         </div>
         <h3>Participants <span id="count"></span> / {{capacity}}</h3>
         <ul id="members" aria-live="polite"></ul>
+        <section class="workspace" aria-labelledby="workspace-title">
+          <h3 id="workspace-title">Shared workspace</h3>
+          <p class="hint" id="workspace-hint" role="status"></p>
+          <button id="share" type="button" hidden>Share folder…</button>
+          <button id="stopShare" type="button" hidden>Stop sharing</button>
+          <button id="browse" type="button" hidden>Open in Explorer</button>
+        </section>
         <button id="voice" class="primary" type="button">Join call</button>
         <button id="mute" class="primary" type="button" hidden>Mute microphone</button>
         <button id="stopCamera" class="primary" type="button" hidden>Stop video</button>

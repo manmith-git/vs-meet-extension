@@ -1,6 +1,7 @@
 import { Fetch, io, NodeWebSocket } from 'socket.io-client';
 import { createRequire } from 'node:module';
 import { createVoiceBridge } from './voice.js';
+import { workspaceSession } from './workspace.js';
 
 export const HOSTED_SERVER = 'https://vs-meet-rooms.onrender.com';
 export const LOCAL_SERVER = 'http://127.0.0.1:3737';
@@ -92,6 +93,7 @@ export function createConnection(update) {
   let deadline;
   let bridge;
   let opening;
+  let workspace;
 
   function stopVoice() {
     opening = undefined;
@@ -124,6 +126,7 @@ export function createConnection(update) {
 
   function leave(notice = '') {
     stopVoice();
+    workspace = undefined;
     clearTimeout(deadline);
     const previous = socket;
     socket = undefined;
@@ -153,6 +156,7 @@ export function createConnection(update) {
       forceNew: true, timeout: remote ? 25_000 : 8000,
     });
     socket = client;
+    workspace = workspaceSession(client, () => socket === client ? state : { phase: 'idle' });
     // Allow a sleeping free instance to start. Never replay a room creation.
     const failed = () => leave('Cannot reach ' + origin + '. ' +
       (problem || 'No response from the room server.') +
@@ -185,6 +189,7 @@ export function createConnection(update) {
     muteVoice() { bridge?.mute(); },
     stopCamera() { bridge?.stopCamera(); },
     get state() { return state; },
+    get workspace() { return workspace; },
     moderate(id, decision) {
       if (state.phase === 'active' && state.self === state.host &&
           ['approve', 'deny'].includes(decision) && state.requests.some(r => r.id === id)) {

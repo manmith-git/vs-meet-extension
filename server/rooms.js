@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { DEFAULT_MEDIA, MAX_PARTICIPANTS, ROOM_CODE_LENGTH } from '../shared/constants.js';
 import { formatRoomCode, reviewSetup } from '../shared/setup.js';
 import { registerVoice } from './voice.js';
+import { registerWorkspace } from './workspace.js';
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const full = 'Room is full (4/4).';
@@ -19,7 +20,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
     for (const member of room.members.values()) {
       member.socket.emit('room:state', {
         phase: 'active', code: room.code, self: member.id,
-        host: room.host.id, members,
+        host: room.host.id, members, workspace: room.workspace,
         requests: member === room.host ? Array.from(room.pending.values(), describe) : [],
       });
     }
@@ -58,6 +59,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
     // Membership and privileges belong to this connection, never to a supplied ID.
     const person = { socket, id: randomUUID(), room: null };
     registerVoice(person, publish);
+    registerWorkspace(person, publish);
     person.timer = setTimeout(() => close(person, 'Setup timed out.'), 15_000);
     socket.on('disconnect', () => {
       clearTimeout(person.timer);
@@ -73,7 +75,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
         let code;
         do { code = generate(); } while (rooms.has(code));
         const room = {
-          code, host: person, members: new Map([[person.id, person]]), pending: new Map(),
+          code, host: person, members: new Map([[person.id, person]]), pending: new Map(), workspace: null,
         };
         rooms.set(code, room);
         person.room = room;

@@ -10,6 +10,8 @@
 
 ### Added
 
+- Phase 6 read-only snapshots with explicit file selection, an Explorer tree, on-demand transfers, `.vsmeetignore` exclusions and revocation.
+
 - Phase 5 hosted and local server picker, four-person video calls, camera controls in the call and sidebar, device cleanup, server connection limits and a combined WebRTC audio and video test.
 
 - Phase 4 voice preview with listen-only entry, mute, browser fallback and a four-peer WebRTC audio check.

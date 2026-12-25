@@ -2,9 +2,9 @@
 
 **A shared coding session for one host and up to three guests in VS Code.**
 
-Imagine inviting a teammate to fix a bug. You select a project folder, share a room code and approve their request. They open the file in their own editor, you talk through the problem, and both of you can edit the same function.
+Invite a teammate to review a bug. Share a room code, approve their request and choose the files they can read. They open the code in their own editor while you talk through the problem.
 
-**Phase 5 · Video preview** — Talk and see up to three teammates in a 2×2 grid. Both devices start off. Switch video on or off independently of audio, or leave the call while staying in the room. Shared editing is planned.
+**Phase 6 · Read-only workspace preview** lets the host share a reviewed snapshot with up to three guests. Guests browse files in Explorer. Sharing is optional and independent of voice and video. Concurrent editing is planned for Phase 7.
 
 [Session flowchart](docs/architecture.md) · [Roadmap](ROADMAP.md) · [Development setup](docs/development.md) · [Contributing](CONTRIBUTING.md)
 
@@ -21,11 +21,9 @@ Imagine inviting a teammate to fix a bug. You select a project folder, share a r
 
 ## Check the project
 
-With Git, Node.js 24 and npm installed, run the following in a terminal.
+From the repository root on the Phase 6 branch, run the following with Node.js 24 and npm.
 
 ```sh
-git clone --branch feat/phase-5-video https://github.com/manmith-git/vs-meet-extension.git
-cd vs-meet-extension
 npm ci
 npm run check
 ```
@@ -43,6 +41,10 @@ The tests run temporary Socket.IO servers on loopback. They verify approval, the
 **To meet across computers**, choose **VS Meet · Singapore** under **Room server** on every machine before creating or joining a room. The [hosted preview](https://vs-meet-rooms.onrender.com/health) runs on Render Free. A sleeping instance can take about a minute to start. Use test names and trusted teammates. Direct media can reveal network addresses to peers.
 
 The default **Local server** keeps signaling on this computer. For self-hosting, set **Room server settings** on each client. See the [server guide](server/README.md).
+
+## Share files
+
+Use **VS Meet + local server** with **Local server** selected on both clients. In the host sidebar choose **Share folder…**, review and select safe files, then confirm **Share snapshot**. Guests choose **Open in Explorer**. Select **Stop sharing** to revoke future access. The relay can read requested files and guests can keep copies. See the [workspace guide](docs/workspace.md) for exclusions and limits.
 
 ## Get involved
 

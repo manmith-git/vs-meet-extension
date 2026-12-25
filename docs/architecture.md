@@ -7,7 +7,7 @@ This is the target design. The [roadmap](../ROADMAP.md) lists the checks for eac
 ```mermaid
 flowchart TD
     A["Open VS Meet"] --> B{"Create or join?"}
-    B -->|Create| C["Choose a folder and access level"]
+    B -->|Create| C["Create a room"]
     C --> D["Server issues a room code"]
     D --> E["Host shares the code"]
     B -->|Join| F["Enter name and room code"]
@@ -19,7 +19,8 @@ flowchart TD
     H -->|Yes| J{"Seat available?"}
     J -->|No| K["Room is full · 4/4"]
     J -->|Yes| L["Admit participant"]
-    L --> M["Open permitted workspace"]
+    L --> M{"Host shared files?"}
+    M -->|Yes| P["Browse read-only files"]
     L --> N["Offer microphone and camera controls"]
 ```
 
@@ -65,7 +66,7 @@ flowchart TD
 
 ### Files and live edits
 
-The host selects one folder and previews what will be shared. The guest extension exposes a virtual folder through VS Code's [FileSystemProvider](https://code.visualstudio.com/api/extension-guides/virtual-workspaces). Guests request files as they open them. Some language tools require local files, so test them separately.
+The host selects one folder and confirms a subset of the preview. The guest extension uses an Explorer tree and a read-only [FileSystemProvider](https://code.visualstudio.com/api/extension-guides/virtual-workspaces). The guest requests the catalog when opening Explorer and fetches 12 KiB chunks as files open. The host answers from the approved snapshot in memory. The relay checks the guest and snapshot both before forwarding and before replying. See [workspace sharing](workspace.md).
 
 The host must check each request against the selected root, exclusions and permissions, including resolved symlink targets. Start with read-only access. Exclude secrets, Git internals, dependency folders and paths listed in `.vsmeetignore`. Do not grant terminal access.
 

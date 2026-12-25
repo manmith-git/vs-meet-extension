@@ -10,6 +10,21 @@
   ],
   "configurations": [
     {
+      "name": "Test VS Meet workspace",
+      "presentation": { "order": 4 },
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/tests/editor",
+        "--extensionTestsPath=${workspaceFolder}/tests/editor/run.cjs",
+        "--new-window",
+        "--user-data-dir=${workspaceFolder}/.vscode-test/workspace-smoke",
+        "--disable-extensions",
+        "--skip-welcome",
+        "--skip-release-notes"
+      ]
+    },
+    {
       "name": "Run VS Meet",
       "presentation": { "order": 2 },
       "type": "extensionHost",

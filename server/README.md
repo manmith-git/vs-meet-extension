@@ -25,10 +25,13 @@ Use one trusted server for the whole team. A room code identifies a room only on
 | `voice:mute`, `voice:camera` | Member to server | Publish the member's reported device states in the roster. |
 | `voice:signal` | Member via server to peer | Forward an offer, answer, candidate or restart request between current voice IDs in one room. |
 | Disconnect | Either direction | Remove the guest or cancel the request. A host disconnect closes the room for everyone. |
+| `workspace:share` | Host to server | Announce a new snapshot ID or revoke it with null. |
+| `workspace:read` | Guest to server | Request the current catalog or a file chunk by index. |
+| `workspace:fetch` | Server to host | Forward an authorized request with the guest ID. Return data to the requester only after rechecking membership. |
 
 The server accepts up to eight pending requests per room. A request expires after 60 seconds. Pending guests occupy no seats. Approval rechecks the [capacity](../shared/constants.js) before updating membership. At four participants, any remaining requests are rejected.
 
-This development service holds room state in memory. Restarting it clears all rooms. There is no account verification, automatic reconnection or persistent session storage. The server sees display names and room codes. It does not receive source files, audio or video.
+This development service holds room state in memory. Restarting it clears all rooms. There is no account verification, automatic reconnection or persistent session storage. The server sees display names, room codes, requested file lists and file data. It does not persist files or receive audio and video. See the [workspace limits and privacy model](../docs/workspace.md).
 
 ## Render Free configuration
 
