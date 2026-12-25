@@ -1,8 +1,55 @@
-import { io } from 'socket.io-client';
+import { Fetch, io, NodeWebSocket } from 'socket.io-client';
+import { createRequire } from 'node:module';
 import { createVoiceBridge } from './voice.js';
 
 export const HOSTED_SERVER = 'https://vs-meet-rooms.onrender.com';
 export const LOCAL_SERVER = 'http://127.0.0.1:3737';
+
+// Desktop VS Code can reach a server through Chromium even when the extension
+// host's Node HTTP agent stalls before opening a socket.
+export function desktopPolling(net) {
+  return class DesktopPolling extends Fetch {
+    doPoll() {
+      this.reader = new AbortController();
+      this.request(undefined, data => this.onData(data), this.reader.signal);
+    }
+
+    doWrite(body, done) {
+      this.request(body, done);
+    }
+
+    doClose() {
+      this.reader?.abort();
+      super.doClose();
+    }
+
+    async request(body, done, signal) {
+      try {
+        const response = await net.fetch(this.uri(), {
+          method: body === undefined ? 'GET' : 'POST',
+          body, credentials: 'omit', redirect: 'error',
+          signal: signal ?? AbortSignal.timeout(25_000),
+        });
+        const data = await response.text();
+        if (signal?.aborted) return;
+        if (!response.ok) return this.onError('Desktop HTTP error', response.status);
+        done(data);
+      } catch (error) {
+        if (!signal?.aborted) this.onError('Desktop request failed', error);
+      }
+    }
+  };
+}
+
+function transportsFor(origin) {
+  if (origin === HOSTED_SERVER) {
+    try {
+      const { net } = createRequire(import.meta.url)('electron');
+      if (net?.fetch) return [desktopPolling(net), NodeWebSocket];
+    } catch { /* Node-only hosts use the standard Socket.IO transports. */ }
+  }
+  return ['polling', 'websocket'];
+}
 
 // The webview can select only a named server, never supply its own URL.
 export function roomServer(choice, configured) {
@@ -100,7 +147,7 @@ export function createConnection(update) {
     render({ phase: 'connecting', remote, origin });
     const client = io(origin, {
       // Start over HTTP, upgrade in the background and keep polling if blocked.
-      transports: ['polling', 'websocket'], tryAllTransports: true,
+      transports: transportsFor(origin), tryAllTransports: true,
       reconnection: remote, autoConnect: false,
       reconnectionDelay: 1500, reconnectionDelayMax: 5000,
       forceNew: true, timeout: remote ? 25_000 : 8000,

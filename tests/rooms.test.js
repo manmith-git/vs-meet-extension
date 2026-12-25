@@ -2,8 +2,34 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { io } from 'socket.io-client';
-import { connectionProblem, serverOrigin, roomServer } from '../extension/src/connection.js';
+import { connectionProblem, desktopPolling, serverOrigin, roomServer } from '../extension/src/connection.js';
 import { fixture, until } from './fixture.js';
+
+test('desktop HTTPS adapter carries a guest through admission and disconnect', async t => {
+  const { host, url, code } = await fixture(t, { blockUpgrade: true });
+  const methods = new Set();
+  const net = {
+    fetch(target, options) {
+      assert.equal(this, net);
+      assert.equal(new URL(target).origin, url);
+      assert.equal(options.credentials, 'omit');
+      assert.equal(options.redirect, 'error');
+      methods.add(options.method);
+      return fetch(target, options);
+    },
+  };
+  const guest = io(url, { transports: [desktopPolling(net)], reconnection: false });
+  t.after(() => guest.disconnect());
+  const states = [];
+  guest.on('room:state', state => states.push(state.phase));
+  guest.emit('room:enter', { mode: 'join', name: 'Desktop', code });
+  await until(() => states.includes('waiting') && host.state.requests.length === 1);
+  host.moderate(host.state.requests[0].id, 'approve');
+  await until(() => states.includes('active'));
+  assert.deepEqual(methods, new Set(['GET', 'POST']));
+  guest.disconnect();
+  await until(() => host.state.members.length === 1);
+});
 
 test('host and guest can use a room when a proxy blocks WebSocket upgrades', async t => {
   const { host, admit } = await fixture(t, { blockUpgrade: true });

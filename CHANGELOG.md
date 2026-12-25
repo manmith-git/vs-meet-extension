@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- The Singapore room connection uses VS Code's desktop network when available so a stalled Node HTTP request no longer blocks room setup.
+
 - Room connections now work over HTTPS polling when a network blocks WebSocket upgrades. The sidebar identifies the server and reports connection errors during retries.
 
 ### Added
