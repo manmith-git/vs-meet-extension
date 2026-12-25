@@ -30,7 +30,7 @@ This development service holds room state in memory. Restarting it clears all ro
 
 ## Render Free configuration
 
-The [Blueprint](../render.yaml) defines one Node web service in Singapore. It binds to all interfaces on the platform port and checks `/health`. The local F5 configuration still uses loopback. No remote server is preconfigured in the extension.
+The [Blueprint](../render.yaml) defines one Node web service in Singapore. It binds to all interfaces on the platform port and checks `/health`. The local F5 configuration still uses loopback. Choose **VS Meet · Singapore** in the sidebar to use the [hosted instance](https://vs-meet-rooms.onrender.com/health). Local remains the default. The hosted preview deploys the `feat/phase-5-video` branch.
 
 For a controlled deployment, use the branch containing the Blueprint and review the free plan and workspace limits before applying it. Use the resulting HTTPS origin in **Room server settings** on every machine. Allow up to 90 seconds for the initial connection to a sleeping HTTPS instance. Cancel stops the attempt. A deployment or restart clears rooms, so create a new code afterward.
 

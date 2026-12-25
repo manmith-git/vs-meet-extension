@@ -25,7 +25,7 @@ svg {
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   padding: 3px 8px; border-radius: 12px;
 }
-button, input {
+button, input, select {
   min-width: 0; width: 100%; font: inherit; color: inherit;
   border: 1px solid transparent; border-radius: 5px; padding: 7px 9px;
 }
@@ -40,7 +40,7 @@ button:hover { background: var(--vscode-list-hoverBackground); }
 }
 label, legend { font-weight: 600; font-size: .95em; }
 label { display: block; margin: 19px 0 6px; }
-input {
+input, select {
   color: var(--vscode-input-foreground); background: var(--vscode-input-background);
   border-color: var(--vscode-input-border, var(--edge));
 }

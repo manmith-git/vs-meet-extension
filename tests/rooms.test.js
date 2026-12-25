@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { io } from 'socket.io-client';
-import { serverOrigin } from '../extension/src/connection.js';
+import { serverOrigin, roomServer } from '../extension/src/connection.js';
 import { fixture, until } from './fixture.js';
 
 test('connection limits refuse extra attempts while existing rooms remain active', async t => {
@@ -11,6 +11,14 @@ test('connection limits refuse extra attempts while existing rooms remain active
   await until(() => extra.state.phase === 'idle');
   assert.match(extra.state.notice, /Cannot reach/);
   assert.equal(host.state.phase, 'active');
+});
+
+test('the sidebar can choose the deployed server, loopback or a trusted application setting', () => {
+  const configured = 'https://example.org';
+  assert.equal(roomServer('hosted', configured), 'https://vs-meet-rooms.onrender.com');
+  assert.equal(roomServer('local', configured), 'http://127.0.0.1:3737');
+  assert.equal(roomServer('custom', configured), configured);
+  assert.equal(roomServer('https://untrusted.invalid', configured), configured);
 });
 
 test('room server URLs allow TLS and loopback development only', () => {

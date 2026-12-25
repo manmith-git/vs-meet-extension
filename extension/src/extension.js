@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { MAX_PARTICIPANTS, DEFAULT_MEDIA } from '../../shared/constants.js';
 import { reviewSetup, formatRoomCode } from '../../shared/setup.js';
-import { createConnection } from './connection.js';
+import { createConnection, roomServer, LOCAL_SERVER, HOSTED_SERVER } from './connection.js';
 
 const viewId = 'vsMeet.setup';
 
@@ -37,8 +37,13 @@ export function activate(context) {
       vscode.window.showErrorMessage('Could not open the call. Check your ICE settings or try the external browser.');
     }
   }
-  const sync = () => sendState(connection.state);
-  const server = () => vscode.workspace.getConfiguration('vsMeet').get('serverUrl');
+  const configured = () => vscode.workspace.getConfiguration('vsMeet').get('serverUrl');
+  const sync = () => {
+    const url = configured();
+    const preferred = url === LOCAL_SERVER ? 'local' : url === HOSTED_SERVER ? 'hosted' : 'custom';
+    sidebar?.webview.postMessage({ type: 'server', preferred });
+    return sendState(connection.state);
+  };
 
   const provider = {
     async resolveWebviewView(view) {
@@ -55,7 +60,7 @@ export function activate(context) {
             if (errors) return webview.postMessage({ type: 'errors', errors });
             if (connection.state.phase !== 'idle') return;
             openOnAdmission = setup.microphone;
-            return connection.enter(server(), setup);
+            return connection.enter(roomServer(message.server, configured()), setup);
           }
           case 'voice': return launchVoice(false);
           case 'external': return launchVoice(true);
@@ -108,6 +113,9 @@ export function activate(context) {
 
   context.subscriptions.push(
     { dispose() { sidebar = undefined; connection.leave(); } },
+    vscode.workspace.onDidChangeConfiguration(event => {
+      if (event.affectsConfiguration('vsMeet.serverUrl')) sync();
+    }),
     vscode.window.registerWebviewViewProvider(viewId, provider, {
       webviewOptions: { retainContextWhenHidden: true },
     }),

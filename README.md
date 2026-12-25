@@ -40,7 +40,9 @@ The tests run temporary Socket.IO servers on loopback. They verify approval, the
 4. Select **Admit** or **Deny**. A guest can leave at any time. Ending the room or disconnecting the host invalidates the code.
 5. Choose **Join call** in each sidebar. Select **Unmute** in the call tab to speak or **Start video** to share your camera. If sound is blocked, select **Enable sound**. See the [call guide](meeting/README.md) for browser fallback and privacy details.
 
-The default server listens only on this computer. For multiple computers, use a shared HTTPS server and configure **Room server settings** on each client. See the [server guide](server/README.md).
+**To meet across computers**, choose **VS Meet · Singapore** under **Room server** on every machine before creating or joining a room. The [hosted preview](https://vs-meet-rooms.onrender.com/health) runs on Render Free. A sleeping instance can take about a minute to start. Use test names and trusted teammates. Direct media can reveal network addresses to peers.
+
+The default **Local server** keeps signaling on this computer. For self-hosting, set **Room server settings** on each client. See the [server guide](server/README.md).
 
 ## Get involved
 

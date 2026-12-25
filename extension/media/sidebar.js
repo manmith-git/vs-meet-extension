@@ -3,7 +3,7 @@
   const byId = id => document.getElementById(id);
   const setup = byId('setup');
   const session = byId('session');
-  const devices = ['microphone'];
+  let preferredServer;
   let mode = 'create';
 
   function showError(field, message = '') {
@@ -31,16 +31,15 @@
     byId(field).addEventListener('input', () => showError(field));
   }
   const enabled = id => byId(id).getAttribute('aria-checked') === 'true';
-  for (const device of devices) {
-    byId(device).addEventListener('click', () => {
-      byId(device).setAttribute('aria-checked', String(!enabled(device)));
-    });
-  }
+  byId('microphone').addEventListener('click', () => {
+    byId('microphone').setAttribute('aria-checked', String(!enabled('microphone')));
+  });
+  byId('server').addEventListener('change', () => showError('form'));
 
   setup.addEventListener('submit', event => {
     event.preventDefault();
     vscode.postMessage({
-      type: 'enter', mode, name: byId('name').value,
+      type: 'enter', mode, name: byId('name').value, server: byId('server').value,
       code: mode === 'join' ? byId('code').value : '',
       microphone: enabled('microphone'), camera: false,
     });
@@ -61,7 +60,7 @@
     const host = state.self === state.host;
     byId('title').textContent = 'Room code';
     byId('room-id').textContent = state.code;
-    byId('status').textContent = host ? 'Share this code with teammates on the same server.' : '';
+    byId('status').textContent = 'Connected to ' + state.origin;
     byId('leave').textContent = host ? 'End room for everyone' : 'Leave room';
     byId('count').textContent = state.members.length;
     const voice = state.members.find(p => p.id === state.self)?.voice;
@@ -150,6 +149,11 @@
   }
 
   window.addEventListener('message', ({ data }) => {
+    if (data?.type === 'server' && data.preferred !== preferredServer) {
+      preferredServer = data.preferred;
+      byId('server').querySelector('[value=custom]').hidden = preferredServer !== 'custom';
+      byId('server').value = preferredServer;
+    }
     if (data?.type === 'state') render(data.state);
     if (data?.type === 'errors') {
       const { errors } = data;

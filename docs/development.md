@@ -61,7 +61,7 @@ The script creates a disposable profile, opens four local tabs, uses fake camera
 
 ### Manual acceptance
 
-1. Follow the room checks with one host and three guests. Use a shared HTTPS server, two networks and headphones.
+1. Follow the room checks with one host and three guests. Choose **VS Meet · Singapore** on every client or use one shared HTTPS server. Test on two networks with headphones.
 2. Select **Join call** in each sidebar. Check that each participant sees four people, starts muted and can hear others after they unmute. Verify **Enable sound** if autoplay is blocked.
 3. Deny one microphone prompt. Confirm that participant can listen and remain in the room. Grant access to speak and verify independent mute from both the tab and sidebar.
 4. Select **Start video** on each device. Check the 2×2 layout and mirrored self-preview. Stop one camera from the sidebar and verify that the camera indicator disappears, the other tiles remain active and everyone can still hear each other. Test a denied camera prompt too.

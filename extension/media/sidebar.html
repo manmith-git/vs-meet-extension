@@ -25,6 +25,13 @@
       <input id="name" type="text" autocomplete="off" maxlength="40" placeholder="Your name"
         required aria-describedby="name-error">
       <p class="error" id="name-error" role="alert"></p>
+      <label for="server">Room server</label>
+      <select id="server" aria-describedby="server-hint">
+        <option value="local">Local server</option>
+        <option value="hosted">VS Meet · Singapore</option>
+        <option value="custom" hidden>Custom server</option>
+      </select>
+      <p id="server-hint" class="hint">Everyone must use the same server.</p>
       <div id="code-field" hidden>
         <label for="code">Room code</label>
         <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false"

@@ -1,6 +1,16 @@
 import { io } from 'socket.io-client';
 import { createVoiceBridge } from './voice.js';
 
+export const HOSTED_SERVER = 'https://vs-meet-rooms.onrender.com';
+export const LOCAL_SERVER = 'http://127.0.0.1:3737';
+
+// The webview can select only a named server, never supply its own URL.
+export function roomServer(choice, configured) {
+  if (choice === 'hosted') return HOSTED_SERVER;
+  if (choice === 'local') return LOCAL_SERVER;
+  return configured;
+}
+
 export function serverOrigin(value) {
   const url = new URL(value);
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
@@ -88,7 +98,7 @@ export function createConnection(update) {
     client.once('room:closed', reason => leave(String(reason)));
     client.on('room:state', next => {
       clearTimeout(deadline);
-      render(next);
+      render({ ...next, origin });
     });
     client.connect();
   }
