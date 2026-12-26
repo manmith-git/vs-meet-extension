@@ -10,6 +10,8 @@
 
 ### Added
 
+- Phase 8 room chat with unread counts and temporary history, plus color-coded cursors and selections in live files. See the [walkthrough](docs/presence.md).
+
 - Phase 7 optional live text editing, shared Explorer documents, concurrent edit handling, fresh synchronization on readmission and host-confirmed disk saves.
 
 - Phase 6 read-only snapshots with explicit file selection, an Explorer tree, on-demand transfers, `.vsmeetignore` exclusions and revocation.

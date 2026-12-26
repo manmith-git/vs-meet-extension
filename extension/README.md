@@ -2,6 +2,8 @@
 
 Phase 7 adds an opt-in [editing session](src/editing.js) and [native editor binding](src/liveEditor.js). Open the shared copy from Explorer. The [editing guide](../docs/editing.md) explains host saves, disconnects and limitations.
 
+Phase 8 adds [room chat and live cursors](../docs/presence.md). The extension keeps recent messages in memory. The [presence module](src/presence.js) tracks positions through edits and the [editor decorations](src/cursors.js) show teammates in visible shared files.
+
 The [manifest](../package.json) registers the VS Meet Activity Bar view and **VS Meet: Open Room Setup**. The [entry point](src/extension.js) loads the HTML, CSS and JavaScript in `media/`. The [connection](src/connection.js) lives in the extension host, so hiding the sidebar keeps the room open. Only the call tab can request device access.
 
 The extension validates the form with [shared setup rules](../shared/setup.js). It sends the name, mode and optional code to the configured server. The server controls membership. Display names are self-reported, so verify your teammates before admitting them.

@@ -45,8 +45,15 @@ exports.run = async function run() {
     assert.equal(liveUri.scheme, 'vsmeet-live');
     assert.equal(vscode.workspace.fs.isWritableFileSystem(liveUri.scheme), true);
     const document = await vscode.workspace.openTextDocument(liveUri);
-    await vscode.window.showTextDocument(document);
+    const editor = await vscode.window.showTextDocument(document);
     const original = await (await host.workspace.browse()).open(0);
+    const remote = await (await guest.workspace.browse()).open(0);
+    editor.selection = new vscode.Selection(0, 4, 0, 1);
+    await until(() => original.cursors().some(c => c.anchor === 4 && c.active === 1));
+    original.select(1, 3);
+    await until(() => remote.cursors().some(c => c.name === 'Host' && c.active === 3));
+    assert.equal(await guest.sendMessage('Checking the room'), 'sent');
+    await until(() => host.messages[0]?.text === 'Checking the room');
     const edit = new vscode.WorkspaceEdit();
     edit.insert(liveUri, new vscode.Position(0, 5), ' guest');
     assert.equal(await vscode.workspace.applyEdit(edit), true);
@@ -57,11 +64,13 @@ exports.run = async function run() {
     assert.equal(original.version, 3);
     assert.equal(await document.save(), true);
     assert.equal(original.version, 3);
+    await vscode.window.showTextDocument(await vscode.workspace.openTextDocument(resolve(__dirname, 'package.json')));
+    await until(() => original.cursors().length === 0);
     host.workspace.stop();
     await until(() => guest.state.workspace === null);
     explorer.sync(guest.state);
     await assert.rejects(async () => vscode.workspace.fs.readFile(liveUri));
-    const passed = 'Passed: read-only Explorer, guest typing, host edits, no echo, virtual save and revocation.';
+    const passed = 'Passed: Explorer, live edits, guest selection, host cursor, chat, private tab cleanup, save and revocation.';
     report(passed);
     console.log(passed);
   } catch (error) {

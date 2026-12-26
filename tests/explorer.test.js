@@ -25,6 +25,9 @@ function editor() {
       },
     },
     window: {
+      visibleTextEditors: [],
+      createTextEditorDecorationType() { return {}; },
+      onDidChangeActiveTextEditor() {}, onDidChangeVisibleTextEditors() {}, onDidChangeTextEditorSelection() {},
       registerTreeDataProvider(id, tree) { api.tree = tree; },
       showErrorMessage(message) { assert.fail(message); },
     },

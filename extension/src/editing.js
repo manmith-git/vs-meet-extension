@@ -1,6 +1,7 @@
 import { apply, difference, transform, validPacket, validText } from '../../shared/edit.js';
 import { FILE_COUNT } from '../../shared/workspace.js';
 import { originalPath, saveOriginal } from './snapshot.js';
+import { createPresence } from './presence.js';
 
 const encode = value => Buffer.from(value).toString('base64');
 const decode = value => Buffer.from(value, 'base64').toString();
@@ -9,6 +10,7 @@ const normalized = file => file.data.toString().replace(/^\uFEFF/, '').replace(/
 
 export function createEditing(socket, state) {
   const documents = new Map();
+  const presence = createPresence(socket, state, documents);
   const loading = new Map();
   let id;
   let originals;
@@ -25,6 +27,7 @@ export function createEditing(socket, state) {
   }
 
   function reset() {
+    presence.reset();
     for (const entry of loading.values()) entry.fail();
     loading.clear();
     for (const doc of documents.values()) {
@@ -57,6 +60,7 @@ export function createEditing(socket, state) {
         doc.queue.push(operation);
         doc.text = next;
         if (doc.queue.length === 1) transmit(doc);
+        presence.emit(doc);
       },
       replace(value) { doc.change(difference(doc.text, value)); },
       async save(reviewedVersion, clean = () => true) {
@@ -70,6 +74,7 @@ export function createEditing(socket, state) {
         return saved;
       },
     };
+    presence.bind(doc);
     documents.set(index, doc);
     return doc;
   }
@@ -80,6 +85,7 @@ export function createEditing(socket, state) {
 
   function fail(doc) {
     clearTimeout(doc.timer);
+    doc.clearSelection();
     doc.failed = true;
     notify(doc, null);
   }
@@ -100,18 +106,24 @@ export function createEditing(socket, state) {
     }
     const next = apply(doc.text, operation);
     send('commit', doc.index, operationBody(operation), doc.version + 1, peer);
-    doc.history.push({ base: doc.text, operation });
-    if (doc.history.length > 96) doc.history.shift();
-    doc.version++;
-    doc.base = doc.text = next;
+    record(doc, operation, next);
+    doc.text = next;
     if (peer !== state().self) notify(doc, operation);
+    presence.emit(doc);
+  }
+
+  function record(doc, operation, next) {
+    doc.history.push({ base: doc.base, operation });
+    if (doc.history.length > 96) doc.history.shift();
+    presence.commit(doc, operation);
+    doc.version++;
+    doc.base = next;
   }
 
   function receive(doc, packet) {
     if (packet.version !== doc.version + 1) throw new Error('Missing revision');
     let operation = JSON.parse(decode(packet.body));
-    doc.base = apply(doc.base, operation);
-    doc.version++;
+    record(doc, operation, apply(doc.base, operation));
     if (packet.peer === state().self) {
       clearTimeout(doc.timer);
       if (!doc.queue.length) throw new Error('Unknown change');
@@ -126,6 +138,7 @@ export function createEditing(socket, state) {
       doc.text = apply(doc.text, operation);
       notify(doc, operation);
     }
+    presence.emit(doc);
   }
 
   socket.on('edit:packet', packet => {
@@ -167,6 +180,7 @@ export function createEditing(socket, state) {
       values.forEach((text, index) => create(index, text, 0));
     },
     sync() {
+      presence.sync();
       if (id && !active() && !originals) reset();
       if (!disposed && state().editable && state().self !== state().host) id = state().workspace;
     },

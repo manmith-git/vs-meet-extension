@@ -65,6 +65,22 @@
         </div>
         <h3>Participants <span id="count"></span> / {{capacity}}</h3>
         <ul id="members" aria-live="polite"></ul>
+        <details id="chat" hidden>
+          <summary>Room chat <span id="unread" class="badge" aria-live="polite" hidden></span></summary>
+          <p class="hint">Only current participants receive new messages. The server can read them.</p>
+          <p class="hint" id="empty-chat">No messages yet.</p>
+          <div id="messages" role="log" aria-label="Room messages" aria-relevant="additions"
+            data-limit="{{chatHistory}}" tabindex="0" hidden></div>
+          <form id="compose">
+            <textarea id="message" aria-label="Message everyone in the room" rows="2"
+              placeholder="Message everyone" maxlength="{{chatLimit}}" required></textarea>
+            <div class="send-row">
+              <span id="remaining" class="hint"></span>
+              <button id="send" type="submit" disabled>Send</button>
+            </div>
+            <p id="chat-error" class="error" role="alert"></p>
+          </form>
+        </details>
         <section class="workspace" aria-labelledby="workspace-title">
           <h3 id="workspace-title">Shared workspace</h3>
           <p class="hint" id="workspace-hint" role="status"></p>

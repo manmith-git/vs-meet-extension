@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { MAX_PARTICIPANTS, DEFAULT_MEDIA } from '../../shared/constants.js';
 import { reviewSetup, formatRoomCode } from '../../shared/setup.js';
 import { installExplorer } from './explorer.js';
+import { CHAT_HISTORY, CHAT_LIMIT } from '../../shared/social.js';
 import { createConnection, roomServer, LOCAL_SERVER, HOSTED_SERVER } from './connection.js';
 
 const viewId = 'vsMeet.setup';
@@ -21,7 +22,7 @@ export function activate(context) {
       void launchVoice(false);
     }
     if (state.phase === 'idle') openOnAdmission = false;
-  });
+  }, (message, self) => sidebar?.webview.postMessage({ type: 'chat', self, messages: [message] }));
 
   const explorer = installExplorer(vscode, context, connection);
 
@@ -46,7 +47,12 @@ export function activate(context) {
     const url = configured();
     const preferred = url === LOCAL_SERVER ? 'local' : url === HOSTED_SERVER ? 'hosted' : 'custom';
     sidebar?.webview.postMessage({ type: 'server', preferred });
-    return sendState(connection.state);
+    sendState(connection.state);
+    if (connection.state.social) {
+      return sidebar?.webview.postMessage({
+        type: 'chat', self: connection.state.self, messages: connection.messages,
+      });
+    }
   };
 
   const provider = {
@@ -59,6 +65,14 @@ export function activate(context) {
         if (view !== sidebar) return;
         switch (message?.type) {
           case 'ready': return sync();
+          case 'chat': {
+            if (message.self !== connection.state.self || !connection.state.social) return;
+            const result = await connection.sendMessage(message.text);
+            if (message.self === connection.state.self) {
+              return webview.postMessage({ type: 'chatResult', self: message.self, result });
+            }
+            return;
+          }
           case 'enter': {
             const { setup, errors } = reviewSetup(message);
             if (errors) return webview.postMessage({ type: 'errors', errors });
@@ -127,6 +141,8 @@ export function activate(context) {
         nonce: randomBytes(18).toString('base64'),
         source: webview.cspSource,
         capacity: MAX_PARTICIPANTS,
+        chatLimit: CHAT_LIMIT,
+        chatHistory: CHAT_HISTORY,
         microphone: DEFAULT_MEDIA.microphone,
       };
       const template = await readFile(vscode.Uri.joinPath(media, 'sidebar.html').fsPath, 'utf8');

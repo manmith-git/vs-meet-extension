@@ -83,4 +83,14 @@ Choose **Test VS Meet workspace** in Run and Debug to exercise a real VS Code do
 
 Run `node --test tests/editing.test.js` for concurrent operations, a four-editor room, rejoining, access checks and host saves. **Test VS Meet workspace** in Run and Debug exercises real VS Code documents with synthetic local data, including read-only and live files. The test writes its result to `.vscode-test/workspace-result.txt`. For a manual run, follow [Live editing](editing.md).
 
+## Phase 8 presence and chat checks
+
+Follow the [two-window walkthrough](presence.md) to check the sidebar and editor together. Run `node --test tests/social.test.js tests/cursors.test.js` for room isolation, chat validation, simultaneous edits, editor decorations and cleanup. **Test VS Meet workspace** also checks a guest selection, a host cursor, chat delivery and switching to a private tab in a native editor.
+
+For an optional sidebar check, pass the executable path of an installed Chromium browser. The script loads the real sidebar with a simulated VS Code bridge and checks plain text rendering, deduplication, drafts, limits and cleanup.
+
+```powershell
+node scripts/chat-smoke.js "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+```
+
 [Return to the README](../README.md)

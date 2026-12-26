@@ -35,6 +35,12 @@ The server accepts up to eight pending requests per room. A request expires afte
 
 This development service holds room state in memory. Restarting it clears all rooms. There is no account verification, automatic reconnection or persistent session storage. The server sees display names, room codes, requested file lists and file data. It does not persist files or receive audio and video. See the [workspace limits and privacy model](../docs/workspace.md).
 
+### Phase 8 presence and chat
+
+Current room state advertises `social: true`. A client sends plain text with `chat:send` and requests an acknowledgement. The server checks membership, validates the text and assigns the sender, color, message ID and timestamp. It emits `chat:message` to current members, including the sender. There is no server transcript. The limit is eight messages per participant in a ten-second window.
+
+`presence:set` carries a current share ID, file index and versioned anchor and active offsets. The server accepts at most 40 position updates per second per participant. Guests must first open that live file. The server forwards `presence:update` to the host and subscribed guests, excluding the sender. A null selection clears the previous position. After synchronization, `presence:refresh` asks existing editors to announce stationary cursors. See the [Phase 8 walkthrough](../docs/presence.md).
+
 ## Render Free configuration
 
 The [Blueprint](../render.yaml) defines one Node web service in Singapore. It binds to all interfaces on the platform port and checks `/health`. The local F5 configuration still uses loopback. Choose **VS Meet · Singapore** in the sidebar to use the [hosted instance](https://vs-meet-rooms.onrender.com/health). Local remains the default. The hosted preview deploys the `feat/phase-5-video` branch.

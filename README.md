@@ -4,7 +4,7 @@
 
 Invite a teammate to review a bug. Share a room code, approve their request and choose the files they can read. They open the code in their own editor while you talk through the problem.
 
-**Phase 7 · Live editing preview** lets one host and three guests edit shared text together in VS Code. Choose a read-only snapshot or explicitly allow edits. The host reviews and saves changes to disk. See the [editing walkthrough](docs/editing.md).
+**Phase 8 · Presence and chat** adds [room chat and live cursors](docs/presence.md). Send a message from the sidebar or open the same live file to see where teammates are working. Choose a read-only snapshot or explicitly allow edits. The host reviews and saves changes to disk. See the [editing walkthrough](docs/editing.md).
 
 [Session flowchart](docs/architecture.md) · [Roadmap](ROADMAP.md) · [Development setup](docs/development.md) · [Contributing](CONTRIBUTING.md)
 
@@ -21,7 +21,7 @@ Invite a teammate to review a bug. Share a room code, approve their request and 
 
 ## Check the project
 
-From the repository root on the Phase 7 branch, run the following with Node.js 24 and npm.
+From the repository root, run the following with Node.js 24 and npm.
 
 ```sh
 npm ci
@@ -44,13 +44,15 @@ The default **Local server** keeps signaling on this computer. For self-hosting,
 
 ## Share files
 
-For live editing choose **Share for live editing…** and select text files up to 16 KiB each. Everyone opens the shared copy from **VS Meet · Shared files** in Explorer. The host uses **VS Meet: Save Shared File to Disk** to persist a reviewed revision. Ctrl+S updates the virtual buffer only. Use the local Phase 7 server for testing. The Singapore preview still runs Phase 5.
+Use the local Phase 8 server for sharing, live cursors and chat. The Singapore preview still runs Phase 5.
+
+For live editing choose **Share for live editing…** and select text files up to 16 KiB each. Everyone opens the shared copy from **VS Meet · Shared files** in Explorer. The host uses **VS Meet: Save Shared File to Disk** to persist a reviewed revision. Ctrl+S updates the virtual buffer only.
 
 Use **VS Meet + local server** with **Local server** selected on both clients. In the host sidebar choose **Share folder…**, review and select safe files, then confirm **Share snapshot**. Guests choose **Open in Explorer**. Select **Stop sharing** to revoke future access. The relay can read requested files and guests can keep copies. See the [workspace guide](docs/workspace.md) for exclusions and limits.
 
 ## Get involved
 
-The [roadmap](ROADMAP.md) covers remaining network tests, presence and chat. See the [development guide](docs/development.md) for the project layout and acceptance checks.
+The [roadmap](ROADMAP.md) covers reliability, security and distribution. See the [development guide](docs/development.md) for the project layout and acceptance checks.
 
 Read the [community guidelines](CODE_OF_CONDUCT.md) before contributing. Use the [security policy](SECURITY.md) to report a vulnerability privately.
 

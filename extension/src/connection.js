@@ -2,6 +2,7 @@ import { Fetch, io, NodeWebSocket } from 'socket.io-client';
 import { createRequire } from 'node:module';
 import { createVoiceBridge } from './voice.js';
 import { workspaceSession } from './workspace.js';
+import { CHAT_HISTORY, chatText } from '../../shared/social.js';
 
 export const HOSTED_SERVER = 'https://vs-meet-rooms.onrender.com';
 export const LOCAL_SERVER = 'http://127.0.0.1:3737';
@@ -87,7 +88,8 @@ export function connectionProblem(error) {
 }
 
 // The extension host owns the connection even when the sidebar is hidden.
-export function createConnection(update) {
+export function createConnection(update, onMessage = () => {}) {
+  const messages = [];
   let socket;
   let state = { phase: 'idle' };
   let deadline;
@@ -126,6 +128,7 @@ export function createConnection(update) {
   }
 
   function leave(notice = '') {
+    messages.length = 0;
     stopVoice();
     workspace?.dispose();
     workspace = undefined;
@@ -159,6 +162,13 @@ export function createConnection(update) {
     });
     socket = client;
     workspace = workspaceSession(client, () => socket === client ? state : { phase: 'idle' });
+    client.on('chat:message', message => {
+      if (socket !== client || !state.social || !chatText(message?.text) ||
+          !state.members.some(member => member.id === message.sender)) return;
+      messages.push(message);
+      if (messages.length > CHAT_HISTORY) messages.shift();
+      onMessage(message, state.self);
+    });
     // Allow a sleeping free instance to start. Never replay a room creation.
     const failed = () => leave('Cannot reach ' + origin + '. ' +
       (problem || 'No response from the room server.') +
@@ -191,6 +201,17 @@ export function createConnection(update) {
     muteVoice() { bridge?.mute(); },
     stopCamera() { bridge?.stopCamera(); },
     get state() { return state; },
+    get messages() { return messages.slice(); },
+    async sendMessage(value) {
+      if (!socket || !state.social || state.phase !== 'active') return 'denied';
+      const text = chatText(value);
+      if (!text) return 'invalid';
+      try {
+        return await socket.timeout(8000).emitWithAck('chat:send', text);
+      } catch {
+        return 'unconfirmed';
+      }
+    },
     get workspace() { return workspace; },
     moderate(id, decision) {
       if (state.phase === 'active' && state.self === state.host &&

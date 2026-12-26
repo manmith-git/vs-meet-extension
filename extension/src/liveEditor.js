@@ -1,4 +1,5 @@
 import { apply, difference, transform } from '../../shared/edit.js';
+import { bindCursors } from './cursors.js';
 
 export const liveScheme = 'vsmeet-live';
 const normalize = text => text.replace(/\r\n?/g, '\n');
@@ -23,12 +24,14 @@ function localOperation(before, after, changes) {
 export function bindLiveEditor(vscode, context) {
   const bindings = new Map();
   const find = uri => uri?.scheme === liveScheme ? bindings.get(uri.toString()) : undefined;
+  const cursors = bindCursors(vscode, context, find);
   const synced = binding => binding && binding.doc.active && !binding.failed && !binding.doc.failed &&
     !binding.incoming.length && !binding.doc.pending;
 
   function warn(binding) {
     if (binding.failed) return;
     binding.failed = true;
+    cursors.schedule();
     vscode.window.showErrorMessage('Live editing paused. Copy unsynced text before leaving and rejoining. ' +
       'Check the connection and the 16 KiB live file limit.');
   }
@@ -67,7 +70,10 @@ export function bindLiveEditor(vscode, context) {
         binding.expected = undefined;
       }
     } catch { warn(binding); }
-    finally { binding.busy = false; }
+    finally {
+      binding.busy = false;
+      cursors.schedule();
+    }
   }
 
   function attach(editor) {
@@ -83,6 +89,7 @@ export function bindLiveEditor(vscode, context) {
     const binding = find(uri);
     binding?.unsubscribe();
     bindings.delete(uri.toString());
+    cursors.schedule();
   }
 
   context.subscriptions.push(
@@ -113,6 +120,7 @@ export function bindLiveEditor(vscode, context) {
 
   return {
     clear() {
+      cursors.reset();
       for (const binding of bindings.values()) binding.unsubscribe();
       bindings.clear();
     },
@@ -120,11 +128,13 @@ export function bindLiveEditor(vscode, context) {
       if (doc.failed) throw vscode.FileSystemError.Unavailable(uri);
       if (!find(uri)) {
         const binding = { doc, initial: doc.text, incoming: [] };
-        binding.unsubscribe = doc.listen(operation => {
+        const unwatch = doc.onPresence(cursors.schedule);
+        const unsubscribe = doc.listen(operation => {
           if (!operation) return warn(binding);
           binding.incoming.push(operation);
           void flush(binding);
         });
+        binding.unsubscribe = () => { unwatch(); unsubscribe(); };
         bindings.set(uri.toString(), binding);
       }
       return Buffer.from(doc.text);

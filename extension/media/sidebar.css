@@ -61,6 +61,33 @@ button:disabled { opacity: .55; cursor: default; }
 .workspace h3 { margin: 0; }
 .workspace button { margin-top: 10px; border-color: var(--edge); color: var(--accent); }
 .workspace #stopShare { color: var(--vscode-errorForeground); }
+.peer-0 { --peer: #59c3ff; }
+.peer-1 { --peer: #ffaf56; }
+.peer-2 { --peer: #c7a1ff; }
+.peer-3 { --peer: #50d6aa; }
+.vscode-light .peer-0 { --peer: #006eac; }
+.vscode-light .peer-1 { --peer: #a04b00; }
+.vscode-light .peer-2 { --peer: #7143b8; }
+.vscode-light .peer-3 { --peer: #00775b; }
+#members li[class^="peer-"]::before {
+  content: ""; background: var(--peer); width: 8px; height: 8px; border-radius: 50%;
+}
+#chat { border: 1px solid var(--edge); border-radius: 6px; padding: 10px; margin-bottom: 12px; }
+summary { cursor: pointer; font-weight: 600; }
+#unread { margin-left: 6px; }
+#messages { max-height: 230px; overflow-y: auto; margin-top: 10px; }
+#messages article { padding: 6px 0; overflow-wrap: anywhere; }
+#messages bdi { font-weight: 600; color: var(--peer); }
+#messages time { margin-left: 6px; color: var(--muted); font-size: .85em; }
+#messages p { white-space: pre-wrap; unicode-bidi: plaintext; }
+#message {
+  display: block; resize: vertical; width: 100%; min-height: 48px; margin: 10px 0 6px;
+  border: 1px solid var(--edge); border-radius: 4px; font: inherit; padding: 7px;
+  color: var(--vscode-input-foreground); background: var(--vscode-input-background);
+}
+.send-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+#send { width: auto; padding: 4px 14px; background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+#send:hover { background: var(--vscode-button-hoverBackground); }
 .switch {
   height: 17px; width: 30px; flex: none; border: 1px solid var(--edge);
   border-radius: 20px; margin-left: auto; background: var(--tint); color: var(--fg);

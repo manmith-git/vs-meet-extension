@@ -22,6 +22,9 @@ flowchart TD
     L --> M{"Host shared files?"}
     M -->|Yes| P["Open snapshot or live editor"]
     L --> N["Offer microphone and camera controls"]
+    L --> O["Enable room chat"]
+    P --> Q{"Live editing?"}
+    Q -->|Yes| R["Show cursors and selections"]
 ```
 
 A host counts as the first participant. The server checks capacity and adds the guest in one operation after approval. If two applicants compete for the last seat, only one succeeds. A second connection to the same participant's meeting UI must not take another seat.
@@ -32,7 +35,9 @@ A display name is a label. The server binds access to an approved session. Leavi
 
 | Data | Route | Lifetime |
 | --- | --- | --- |
-| Join requests, roles and presence | Extension ↔ Node.js server over Socket.IO | Active room |
+| Join requests and roles | Extension ↔ Node.js server over Socket.IO | Active room |
+| Room chat | Server forwards plain text to admitted members | Latest 100 messages per connected client |
+| Cursor and selection | Server routes live file offsets to the host and subscribed guests | Current live editor |
 | WebRTC offers, answers and ICE candidates | Meeting clients via the signaling server | Connection setup and renegotiation |
 | Voice and video | WebRTC between peers, with TURN relay when necessary | Live call |
 | File requests | Guest extension ↔ server ↔ host extension | On demand |
@@ -74,6 +79,12 @@ For [live editing](editing.md), the host maintains text and a revision number pe
 
 The editable virtual provider uses a separate URI scheme. The original path and disk identity stay in the host's preview. A save command requires local confirmation, checks the selected revision and original file contents, and reports success after the write completes. Closing the room discards live documents. A returning guest needs fresh admission and receives the current text.
 
+### Presence and chat
+
+The server assigns each admitted participant one of four colors. The sidebar and editor use the same color for that participant. Chat works independently of file sharing and calls.
+
+Each editor sends its primary selection against a confirmed revision. Peers translate the two offsets across accepted changes and any queued local edits. Opening a file prompts other participants to resend their current positions. Switching to a private file clears the previous position without sending the new file name. See [room chat and live cursors](presence.md).
+
 ### Privacy boundary
 
-A relay handling file contents and edits can read them in this design. Document that boundary before enabling file sharing. Ending a room can stop future access but cannot recall copies already received by a guest. See the [security policy](../SECURITY.md).
+The relay can read shared files, edits, cursor positions and chat messages. Ending a room stops future access but cannot recall copies already received by a guest. See the [security policy](../SECURITY.md).

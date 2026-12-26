@@ -3,6 +3,7 @@ import { DEFAULT_MEDIA, MAX_PARTICIPANTS, ROOM_CODE_LENGTH } from '../shared/con
 import { formatRoomCode, reviewSetup } from '../shared/setup.js';
 import { registerVoice } from './voice.js';
 import { registerWorkspace } from './workspace.js';
+import { registerSocial, clearPresence } from './social.js';
 
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const full = 'Room is full (4/4).';
@@ -15,13 +16,13 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
   function publish(room) {
     const describe = ({ id, name }) => ({ id, name });
     const members = Array.from(room.members.values(), person => ({
-      ...describe(person), voice: person.voice ?? null,
+      ...describe(person), color: person.color, voice: person.voice ?? null,
     }));
     for (const member of room.members.values()) {
       member.socket.emit('room:state', {
         phase: 'active', code: room.code, self: member.id,
         host: room.host.id, members, workspace: room.workspace,
-        editable: Boolean(room.editCount),
+        editable: Boolean(room.editCount), social: true,
         requests: member === room.host ? Array.from(room.pending.values(), describe) : [],
       });
     }
@@ -37,6 +38,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
   }
 
   function remove(room, person, reason) {
+    clearPresence(person);
     room.pending.delete(person.id);
     room.members.delete(person.id);
     close(person, reason);
@@ -61,6 +63,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
     const person = { socket, id: randomUUID(), room: null };
     registerVoice(person, publish);
     registerWorkspace(person, publish);
+    registerSocial(person);
     person.timer = setTimeout(() => close(person, 'Setup timed out.'), 15_000);
     socket.on('disconnect', () => {
       clearTimeout(person.timer);
@@ -73,6 +76,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
       if (!setup) return close(person, 'Invalid name or room code.');
       person.name = setup.name;
       if (setup.mode === 'create') {
+        person.color = 0;
         let code;
         do { code = generate(); } while (rooms.has(code));
         const room = {
@@ -109,6 +113,9 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
         if (room.members.size >= MAX_PARTICIPANTS) return remove(room, target, full);
         room.pending.delete(target.id);
         clearTimeout(target.timer);
+        const used = new Set([...room.members.values()].map(member => member.color));
+        target.color = 1;
+        while (used.has(target.color)) target.color++;
         room.members.set(target.id, target);
         if (room.members.size === MAX_PARTICIPANTS) {
           for (const other of room.pending.values()) remove(room, other, full);

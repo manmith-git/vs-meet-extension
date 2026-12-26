@@ -47,6 +47,84 @@
 
   let previousPhase = 'idle';
   let copyTimer;
+  const chat = byId('chat');
+  const message = byId('message');
+  const log = byId('messages');
+  const unread = byId('unread');
+  const seen = new Set();
+  let self;
+  let pending;
+  let newCount = 0;
+
+  function composer() {
+    byId('send').disabled = Boolean(pending) || !message.value.trim();
+    byId('remaining').textContent = pending ? 'Sending…' :
+      message.value.length ? message.value.length + ' / ' + message.maxLength : 'Enter to send';
+  }
+
+  function resetChat(next) {
+    self = next;
+    pending = undefined;
+    newCount = 0;
+    seen.clear();
+    log.replaceChildren();
+    log.hidden = unread.hidden = true;
+    chat.open = false;
+    byId('empty-chat').hidden = false;
+    byId('chat-error').textContent = message.value = '';
+    composer();
+  }
+
+  function receive(messages) {
+    const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+    for (const item of messages) {
+      if (seen.has(item.id)) continue;
+      seen.add(item.id);
+      const entry = document.createElement('article');
+      entry.className = 'peer-' + item.color;
+      const author = document.createElement('bdi');
+      author.textContent = item.sender === self ? 'You' : item.name;
+      const time = document.createElement('time');
+      time.textContent = new Date(item.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const text = document.createElement('p');
+      text.textContent = item.text;
+      entry.append(author, time, text);
+      log.append(entry);
+      if (seen.size > Number(log.dataset.limit)) {
+        seen.delete(seen.values().next().value);
+        log.firstElementChild.remove();
+      }
+      if (!chat.open && item.sender !== self) {
+        unread.hidden = false;
+        unread.textContent = ++newCount + ' new';
+      }
+    }
+    log.hidden = !seen.size;
+    byId('empty-chat').hidden = Boolean(seen.size);
+    if (atEnd) log.scrollTop = log.scrollHeight;
+  }
+
+  chat.addEventListener('toggle', () => {
+    if (!chat.open) return;
+    unread.hidden = true;
+    newCount = 0;
+    log.scrollTop = log.scrollHeight;
+  });
+  message.addEventListener('input', composer);
+  message.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      byId('compose').requestSubmit();
+    }
+  });
+  byId('compose').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!self || pending || !message.value.trim()) return;
+    pending = message.value;
+    byId('chat-error').textContent = '';
+    composer();
+    vscode.postMessage({ type: 'chat', self, text: pending });
+  });
 
   function rowFor(person) {
     const row = document.createElement('li');
@@ -57,6 +135,8 @@
   }
 
   function showRoom(state) {
+    chat.hidden = !state.social;
+    if (state.self !== self) resetChat(state.self);
     const host = state.self === state.host;
     byId('title').textContent = 'Room code';
     byId('room-id').textContent = state.code;
@@ -88,6 +168,7 @@
       : 'Join muted. A direct call can reveal your IP address to peers.';
     byId('members').replaceChildren(...state.members.map(person => {
       const row = rowFor(person);
+      if (state.social) row.className = 'peer-' + person.color;
       if (person.id === state.self) row.firstChild.append(' (you)');
       if (person.voice) {
         const status = document.createElement('span');
@@ -135,6 +216,7 @@
 
   function render(state) {
     const { phase } = state;
+    if (phase !== 'active' && self) resetChat();
     const changed = previousPhase !== phase;
     previousPhase = phase;
     setup.hidden = phase !== 'idle';
@@ -170,6 +252,19 @@
       byId('server').value = preferredServer;
     }
     if (data?.type === 'state') render(data.state);
+    if (data?.type === 'chat' && self && self === data.self) receive(data.messages);
+    if (data?.type === 'chatResult' && self && self === data.self && pending) {
+      if (data.result === 'sent') {
+        if (pending === message.value) message.value = '';
+        log.scrollTop = log.scrollHeight;
+      } else {
+        byId('chat-error').textContent = data.result === 'slow' ? 'Too many messages. Wait a few seconds.' :
+          data.result === 'invalid' ? 'Check the message length and remove control characters.' :
+            'Delivery unconfirmed. Check the room before retrying.';
+      }
+      pending = undefined;
+      composer();
+    }
     if (data?.type === 'errors') {
       const { errors } = data;
       for (const field of ['name', 'code', 'form']) showError(field, errors[field]);

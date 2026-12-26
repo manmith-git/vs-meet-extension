@@ -1,5 +1,6 @@
 import { CHUNK, FILE_COUNT, validCatalog, validRead, validShare } from '../shared/workspace.js';
 import { validPacket } from '../shared/edit.js';
+import { clearPresence, refreshPresence } from './social.js';
 
 export function registerWorkspace(person, publish) {
   const { socket } = person;
@@ -14,7 +15,10 @@ export function registerWorkspace(person, publish) {
     if (room.workspace === id) return;
     room.workspace = id;
     room.editCount = id ? editCount : 0;
-    for (const member of room.members.values()) member.openFiles?.clear();
+    for (const member of room.members.values()) {
+      member.openFiles.clear();
+      member.cursorFile = undefined;
+    }
     publish(room);
   });
 
@@ -33,8 +37,12 @@ export function registerWorkspace(person, publish) {
         const target = room.members.get(peer);
         if (!target || target === person) return;
         if (type === 'sync') target.openFiles.add(index);
-        else target.openFiles.delete(index);
+        else {
+          if (target.cursorFile === index) clearPresence(target);
+          target.openFiles.delete(index);
+        }
         target.socket.emit('edit:packet', { id, index, type, version, body });
+        if (type === 'sync') refreshPresence(target, index);
       } else if (type === 'commit') {
         for (const member of room.members.values()) {
           if (member !== person && member.openFiles.has(index)) {
