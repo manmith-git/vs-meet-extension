@@ -68,7 +68,21 @@ export function activate(context) {
           }
           case 'voice': return launchVoice(false);
           case 'share': return explorer.share();
-          case 'stopShare': return connection.workspace?.stop();
+          case 'editShare': return explorer.share(true);
+          case 'stopShare': {
+            const session = connection.workspace;
+            const current = connection.state;
+            if (!session || current.phase !== 'active' || current.self !== current.host) return;
+            if (session.unsaved()) {
+              const answer = await vscode.window.showWarningMessage(
+                'Stop sharing and discard unsaved shared changes?', {
+                  modal: true, detail: 'To keep changes, cancel and run VS Meet: Save Shared File to Disk for each file.',
+                }, 'Discard and stop');
+              if (answer !== 'Discard and stop' || connection.workspace !== session ||
+                  current.workspace !== connection.state.workspace) return;
+            }
+            return session.stop();
+          }
           case 'browse': return explorer.browse();
           case 'external': return launchVoice(true);
           case 'mute': return connection.muteVoice();
@@ -89,8 +103,10 @@ export function activate(context) {
           case 'leave': {
             const current = connection.state;
             if (current.phase === 'active' && current.self === current.host) {
-              const answer = await vscode.window.showWarningMessage(
-                'End this room for everyone?', { modal: true }, 'End room');
+              const warning = connection.workspace?.unsaved()
+                ? 'End this room for everyone and discard unsaved shared changes?'
+                : 'End this room for everyone?';
+              const answer = await vscode.window.showWarningMessage(warning, { modal: true }, 'End room');
               if (answer !== 'End room' || connection.state.self !== current.self) return;
             }
             connection.leave();
@@ -119,6 +135,7 @@ export function activate(context) {
   };
 
   context.subscriptions.push(
+    vscode.commands.registerCommand('vsMeet.saveShared', () => explorer.save()),
     { dispose() { sidebar = undefined; connection.leave(); } },
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration('vsMeet.serverUrl')) sync();

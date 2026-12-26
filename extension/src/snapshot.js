@@ -70,8 +70,47 @@ async function readText(path, stat, limit) {
   }
 }
 
-// Finish all filesystem access before the preview. Network requests cannot
-// follow a changed link, pick up new files or read later edits.
+// Only local preview objects can authorize an explicit host save. The path
+// and disk identity never come from a guest or travel with the catalog.
+const originals = new WeakMap();
+
+export function originalPath(file) {
+  return originals.get(file)?.path;
+}
+
+export async function saveOriginal(file, text, stillApproved) {
+  const original = originals.get(file);
+  if (!original || original.busy) throw new Error('File unavailable or already saving');
+  const { path, dev, ino, bytes } = original;
+  const prefix = bytes.toString().startsWith('\uFEFF') ? '\uFEFF' : '';
+  const eol = bytes.includes('\r\n') ? '\r\n' : '\n';
+  const next = Buffer.from(prefix + text.replace(/\r?\n/g, eol));
+  if (next.length > FILE_LIMIT || next.includes(0)) throw new Error('Invalid text');
+  original.busy = true;
+  let handle;
+  try {
+    const same = stat => stat.isFile() && stat.nlink === 1 && stat.dev === dev &&
+      stat.ino === ino && stat.size === bytes.length;
+    if (!same(await lstat(path)) || await realpath(path) !== path) throw new Error('File changed');
+    handle = await open(path, constants.O_RDWR | (constants.O_NOFOLLOW || 0));
+    if (!same(await handle.stat()) || await realpath(path) !== path) throw new Error('File changed');
+    const buffer = Buffer.alloc(bytes.length + 1);
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
+    if (bytesRead !== bytes.length || !buffer.subarray(0, bytesRead).equals(bytes) ||
+        !stillApproved()) throw new Error('File changed');
+    if (next.equals(bytes)) return false;
+    await handle.writeFile(next);
+    await handle.truncate(next.length);
+    await handle.sync();
+    original.bytes = next;
+    return true;
+  } finally {
+    original.busy = false;
+    await handle?.close();
+  }
+}
+
+// Guests can only request in-memory content. Preview never grants disk access.
 export async function previewFolder(folder) {
   if (!(await lstat(resolve(folder))).isDirectory()) throw new Error('Select a real folder');
   const root = await realpath(folder);
@@ -101,7 +140,9 @@ export async function previewFolder(folder) {
         if (!data) continue;
         total += data.length;
         if (files.length >= FILE_COUNT || total > SNAPSHOT_LIMIT) throw new Error('Folder too large');
-        files.push({ path, data });
+        const file = { path, data };
+        originals.set(file, { path: entry, dev: stat.dev, ino: stat.ino, bytes: data });
+        files.push(file);
       }
     }
   }

@@ -15,6 +15,8 @@ Use one trusted server for the whole team. A room code identifies a room only on
 
 ## Protocol and lifecycle
 
+On a Phase 7 server the host can specify an editable file count when publishing a workspace. Each `edit:packet` identifies a current share and numeric file index. Only admitted guests can open a stream or submit changes to one they opened. Only the host can send initial text, accept revisions or reject changes. The server routes updates to subscribed guests and clears subscriptions when sharing stops. See [live editing](../docs/editing.md).
+
 | Event | Direction | Purpose |
 | --- | --- | --- |
 | `room:enter` | Client to server | One Create or Join attempt per connection. Send mode, display name and optional code. |

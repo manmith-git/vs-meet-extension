@@ -20,7 +20,7 @@ flowchart TD
     J -->|No| K["Room is full · 4/4"]
     J -->|Yes| L["Admit participant"]
     L --> M{"Host shared files?"}
-    M -->|Yes| P["Browse read-only files"]
+    M -->|Yes| P["Open snapshot or live editor"]
     L --> N["Offer microphone and camera controls"]
 ```
 
@@ -36,7 +36,7 @@ A display name is a label. The server binds access to an approved session. Leavi
 | WebRTC offers, answers and ICE candidates | Meeting clients via the signaling server | Connection setup and renegotiation |
 | Voice and video | WebRTC between peers, with TURN relay when necessary | Live call |
 | File requests | Guest extension ↔ server ↔ host extension | On demand |
-| Text edits | Yjs updates relayed to authorized editors | Session, with saved files on the host |
+| Text edits | Approved guests send text operations to the host via Socket.IO | Session, with reviewed revisions saved on the host |
 
 ### Calls
 
@@ -70,7 +70,9 @@ The host selects one folder and confirms a subset of the preview. The guest exte
 
 The host must check each request against the selected root, exclusions and permissions, including resolved symlink targets. Start with read-only access. Exclude secrets, Git internals, dependency folders and paths listed in `.vsmeetignore`. Do not grant terminal access.
 
-Use one [Yjs](https://docs.yjs.dev/) document per shared text file. Tag local and remote changes to avoid echoing an update back to its sender. Keep cursor presence separate from saved text. When the host saves, report success only after the write completes.
+For [live editing](editing.md), the host maintains text and a revision number per selected file. A guest opens a fresh copy from the host, then sends one pending operation at a time. Each operation retains, inserts or deletes UTF-16 units. The host transforms older operations over its latest 96 accepted changes, validates the result and orders concurrent insertions by acceptance. An expired base revision is rejected. Peers rebase queued changes against incoming revisions. The sender treats its own accepted change as an acknowledgement.
+
+The editable virtual provider uses a separate URI scheme. The original path and disk identity stay in the host's preview. A save command requires local confirmation, checks the selected revision and original file contents, and reports success after the write completes. Closing the room discards live documents. A returning guest needs fresh admission and receives the current text.
 
 ### Privacy boundary
 

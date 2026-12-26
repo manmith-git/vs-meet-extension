@@ -67,9 +67,13 @@
     const shared = Boolean(state.workspace);
     byId('share').hidden = !available || !host || shared;
     byId('stopShare').hidden = !host || !shared;
-    byId('browse').hidden = host || !shared;
+    byId('editShare').hidden = !host || shared || state.editable !== false;
+    byId('browse').hidden = !shared || (host && !state.editable);
     byId('workspace-hint').textContent = !available
       ? 'This server supports calls only. Use a Phase 6 server for files.'
+      : state.editable
+        ? host ? 'Live editing · Open in Explorer to edit. Only you can save to disk.'
+          : 'Live editing · Everyone in the room can edit. The host saves to disk.'
       : shared
         ? host ? 'Sharing a read-only snapshot with admitted guests.' : 'Read-only snapshot from the host.'
         : host ? 'Choose and review files before sharing.' : 'Waiting for the host to share files.';
@@ -178,7 +182,7 @@
     }
   });
   for (const type of ['copy', 'settings', 'leave', 'voice', 'external', 'mute', 'stopCamera', 'hangup',
-    'share', 'stopShare', 'browse']) {
+    'share', 'editShare', 'stopShare', 'browse']) {
     byId(type).addEventListener('click', () => vscode.postMessage({ type }));
   }
   vscode.postMessage({ type: 'ready' });

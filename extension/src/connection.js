@@ -121,11 +121,13 @@ export function createConnection(update) {
 
   function render(next) {
     state = next;
+    workspace?.sync();
     update(state);
   }
 
   function leave(notice = '') {
     stopVoice();
+    workspace?.dispose();
     workspace = undefined;
     clearTimeout(deadline);
     const previous = socket;

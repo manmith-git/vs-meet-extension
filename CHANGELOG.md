@@ -10,6 +10,8 @@
 
 ### Added
 
+- Phase 7 optional live text editing, shared Explorer documents, concurrent edit handling, fresh synchronization on readmission and host-confirmed disk saves.
+
 - Phase 6 read-only snapshots with explicit file selection, an Explorer tree, on-demand transfers, `.vsmeetignore` exclusions and revocation.
 
 - Phase 5 hosted and local server picker, four-person video calls, camera controls in the call and sidebar, device cleanup, server connection limits and a combined WebRTC audio and video test.

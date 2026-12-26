@@ -16,7 +16,9 @@ function editor() {
     TreeItem: class {}, TreeItemCollapsibleState: { None: 0, Collapsed: 1 },
     ThemeIcon: { File: {}, Folder: {} },
     workspace: {
+      onDidOpenTextDocument() {}, onDidCloseTextDocument() {}, onDidChangeTextDocument() {},
       registerFileSystemProvider(scheme, provider, options) {
+        if (scheme === 'vsmeet-live') return;
         assert.equal(scheme, 'vsmeet');
         assert.equal(options.isReadonly, true);
         api.fs = provider;

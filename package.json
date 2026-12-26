@@ -1,6 +1,6 @@
 {
   "name": "vs-meet-extension",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "extensionKind": ["ui"],
   "displayName": "VS Meet",
   "publisher": "manmith-git",
@@ -11,11 +11,27 @@
   "contributes": {
     "commands": [
       {
+        "command": "vsMeet.saveShared",
+        "title": "Save Shared File to Disk",
+        "icon": "$(save)",
+        "category": "VS Meet",
+        "enablement": "vsMeet.editHost && resourceScheme == vsmeet-live"
+      },
+      {
         "command": "vsMeet.open",
         "title": "Open Room Setup",
         "category": "VS Meet"
       }
     ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "vsMeet.saveShared",
+          "when": "vsMeet.editHost && resourceScheme == vsmeet-live",
+          "group": "navigation"
+        }
+      ]
+    },
     "viewsContainers": {
       "activitybar": [
         {

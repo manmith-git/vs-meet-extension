@@ -1,5 +1,7 @@
 # Read-only workspaces
 
+This guide covers the **Share folder…** option. For editable files, follow [Live editing](editing.md).
+
 A host can share selected files from one local folder with the other three seats. Joining a room or joining a call never shares files. The host can stop sharing without ending the call.
 
 ## Try it locally

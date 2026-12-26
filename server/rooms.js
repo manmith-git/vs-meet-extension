@@ -21,6 +21,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
       member.socket.emit('room:state', {
         phase: 'active', code: room.code, self: member.id,
         host: room.host.id, members, workspace: room.workspace,
+        editable: Boolean(room.editCount),
         requests: member === room.host ? Array.from(room.pending.values(), describe) : [],
       });
     }

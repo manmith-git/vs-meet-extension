@@ -79,4 +79,8 @@ Run `node --test tests/workspace.test.js tests/explorer.test.js` for preview fil
 
 Choose **Test VS Meet workspace** in Run and Debug to exercise a real VS Code document using a synthetic local room. Follow the [workspace walkthrough](workspace.md) for a manual check. Confirm a guest cannot save to the share and that the host can stop sharing during a call.
 
+## Phase 7 editing checks
+
+Run `node --test tests/editing.test.js` for concurrent operations, a four-editor room, rejoining, access checks and host saves. **Test VS Meet workspace** in Run and Debug exercises real VS Code documents with synthetic local data, including read-only and live files. The test writes its result to `.vscode-test/workspace-result.txt`. For a manual run, follow [Live editing](editing.md).
+
 [Return to the README](../README.md)

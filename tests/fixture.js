@@ -21,12 +21,13 @@ export async function fixture(t, options) {
     return connection;
   }
   const host = client('Host');
-  await until(() => host.state.phase === 'active');
+  await until(() => host.state.phase === 'active' || host.state.phase === 'idle', options?.startupTimeout);
+  assert.equal(host.state.phase, 'active', host.state.notice);
   const code = host.state.code;
   const guest = name => client(name, code);
   async function admit(name) {
     const participant = guest(name);
-    await until(() => host.state.requests.some(r => r.name === name));
+    await until(() => host.state.requests.some(r => r.name === name), options?.startupTimeout);
     host.moderate(host.state.requests.find(r => r.name === name).id, 'approve');
     await until(() => participant.state.phase === 'active');
     return participant;
@@ -34,8 +35,8 @@ export async function fixture(t, options) {
   return { host, guest, client, code, admit, url };
 }
 
-export async function until(check) {
-  const limit = Date.now() + 3500;
+export async function until(check, timeout = 3500) {
+  const limit = Date.now() + timeout;
   while (!check()) {
     if (Date.now() >= limit) assert.fail('Timed out waiting for ' + check);
     await sleep(10);
