@@ -13,7 +13,7 @@ A host can share selected files from one local folder with the other three seats
 5. Edit and save on the host. The guest still sees the reviewed snapshot. Select **Stop sharing** and share again to publish a new version.
 6. Stop sharing or leave the room. The Explorer tree disappears and further requests fail. Existing copies, editor buffers and history may remain on guest machines.
 
-The Phase 5 Singapore service can still host calls. Sharing requires Phase 6 or later. A **calls only** notice means the connected server lacks workspace support.
+For separate computers, choose **VS Meet · Singapore** on every client. The service can read shared files. A **calls only** notice means the connected server lacks workspace support.
 
 ## Privacy and limits
 

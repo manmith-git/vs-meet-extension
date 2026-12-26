@@ -10,6 +10,21 @@
   ],
   "configurations": [
     {
+      "name": "Test VS Meet Singapore",
+      "presentation": { "order": 6 },
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/tests/editor",
+        "--extensionTestsPath=${workspaceFolder}/tests/hosted/run.cjs",
+        "--user-data-dir=${workspaceFolder}/.vscode-test/hosted",
+        "--new-window",
+        "--disable-extensions",
+        "--skip-welcome",
+        "--skip-release-notes"
+      ]
+    },
+    {
       "name": "Test installed VS Meet VSIX",
       "presentation": { "order": 5 },
       "type": "extensionHost",

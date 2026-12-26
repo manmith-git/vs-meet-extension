@@ -103,4 +103,8 @@ The sidebar check above also exercises the recovery controls. The four-person We
 
 Run `npm run package` and `npm run verify:release`. The verification starts the extracted server on loopback and exercises four clients from the unpacked VSIX. Use the [clean install steps](distribution.md#verify-the-installed-extension) for native activation and sidebar checks.
 
+## Singapore deployment check
+
+Choose **Test VS Meet Singapore** in Run and Debug to create a temporary hosted room with four synthetic participants. This opt-in test sends sample text and call signaling to the hosted server. It checks admission, chat, snapshot reads and revocation, live edits, cursors, guest removal and room cleanup. It never requests a microphone or camera. Results appear in `.vscode-test/hosted-result.txt`. Use the manual call checks above to verify media across networks.
+
 [Return to the README](../README.md)

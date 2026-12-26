@@ -6,17 +6,17 @@ Invite a teammate to review a bug. Share a room code, approve their request and 
 
 ## Install the 0.10.0 preview
 
-1. In desktop VS Code, run **Extensions: Install from VSIX…** and choose `vs-meet-extension-0.10.0.vsix`.
-2. Extract `vs-meet-server-0.10.0.zip`. From the extracted folder run `node server/index.js` with Node.js 24. Keep the process running.
-3. Run **VS Meet: Open Room Setup** and choose **Local server**. Create a room and admit a teammate. For separate computers, point both clients to a shared HTTPS server running the matching version.
+1. Download the VSIX from the [0.10.0 preview](https://github.com/manmith-git/vs-meet-extension/releases/tag/v0.10.0). In desktop VS Code, run **Extensions: Install from VSIX…** and choose `vs-meet-extension-0.10.0.vsix`.
+2. Run **VS Meet: Open Room Setup**. Everyone chooses **VS Meet · Singapore** under **Room server**. This option requires no local server. The free service may take about a minute to wake up.
+3. Create a room, share its code privately and admit your teammates. Try **Room chat** or **Share for live editing…**. Choose **Join call** for audio and video.
 
-See the [installation and distribution guide](docs/distribution.md) for checksums, self-hosting and building from source. The hosted Singapore preview still supports calls only.
+Use test files and trusted teammates. The hosted server can read chat, shared text and edits. For a server you control, follow the [installation and distribution guide](docs/distribution.md).
 
 ## Collaborate
 
 Use [room chat and live cursors](docs/presence.md) to follow teammates. Choose a read-only snapshot or explicitly allow edits. The host reviews and saves changes to disk. See the [editing walkthrough](docs/editing.md).
 
-The host can [remove guests or recover unsaved drafts](docs/reliability.md) after a connection loss. A returning guest needs fresh approval.
+The host can [remove guests](docs/reliability.md) during a session and recover unsaved drafts after a connection loss. A returning guest needs fresh approval.
 
 [Session flowchart](docs/architecture.md) · [Roadmap](ROADMAP.md) · [Development setup](docs/development.md) · [Contributing](CONTRIBUTING.md)
 

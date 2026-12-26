@@ -1,6 +1,6 @@
 # Room chat and live cursors
 
-**Use the current local server for this walkthrough.** The Singapore preview runs Phase 5 and lacks chat and live editing. An older server will leave the chat panel hidden.
+This walkthrough uses a local server. To try the same steps across computers, choose **VS Meet · Singapore** in every window. An older server without chat support will leave the chat panel hidden.
 
 ## Try it in two windows
 

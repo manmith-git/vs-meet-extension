@@ -22,3 +22,35 @@ jobs:
       - run: npm run check
       - run: npm run package
       - run: npm run verify:release
+
+  publish-preview:
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.10.0' && github.repository == 'manmith-git/vs-meet-extension'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+      - name: Build the tagged preview
+        run: |
+          test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+          npm ci --ignore-scripts
+          npm run package
+          npm run verify:release
+      - name: Publish the preview and verify the downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --latest=false \
+            --title "VS Meet 0.10.0 preview" --notes-file docs/preview-0.10.0.md \
+            dist/*.vsix dist/*.zip dist/SHA256SUMS.txt
+          gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/preview"
+          cmp dist/SHA256SUMS.txt "$RUNNER_TEMP/preview/SHA256SUMS.txt"
+          cd "$RUNNER_TEMP/preview"
+          sha256sum --check SHA256SUMS.txt

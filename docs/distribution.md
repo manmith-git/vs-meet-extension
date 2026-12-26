@@ -1,10 +1,10 @@
 # VS Meet 0.10.0 · Installation and distribution
 
-This preview targets desktop VS Code 1.100 or newer. Each participant installs the VSIX. Only the machine hosting the room service needs a separate Node.js 24 installation. The room creator can use an existing trusted service.
+This preview targets desktop VS Code 1.100 or newer. Each participant installs the VSIX. **VS Meet · Singapore** hosts rooms for the team. Node.js 24 is required only to run your own server or build from source.
 
 ## Install the preview
 
-Use artifacts from a trusted build of the same revision. When building locally, find them in `dist/`.
+Download the [0.10.0 preview](https://github.com/manmith-git/vs-meet-extension/releases/tag/v0.10.0) or build locally and find the files in `dist/`.
 
 | File | Purpose |
 | --- | --- |
@@ -15,14 +15,16 @@ Use artifacts from a trusted build of the same revision. When building locally, 
 Compare each hash with the value from the trusted build. In PowerShell, run `Get-FileHash -Algorithm SHA256 *.vsix,*.zip` in the download folder. On Linux, run `sha256sum -c SHA256SUMS.txt`. A matching checksum alone does not identify the publisher.
 
 1. In VS Code, open **Extensions**, select **… → Install from VSIX…**, and select the VSIX. Alternatively, run `code --install-extension vs-meet-extension-0.10.0.vsix`. Reload the window if prompted.
-2. Extract the server ZIP into its own folder. In that folder, run `node server/index.js`. No npm install or build is needed. Leave the terminal running. Check [server health](http://127.0.0.1:3737/health) for `{"status":"ok"}`.
-3. On the same computer, run **VS Meet: Open Room Setup** and choose **Local server**. Enter a display name, create a room and copy the code. A second window can join with the same server and code. The host chooses **Admit**.
+2. Run **VS Meet: Open Room Setup** and choose **VS Meet · Singapore** on every computer. For local testing, follow the self-hosting instructions below and choose **Local server**.
+3. Enter a display name, create a room and copy the code. A teammate can join with the same server and code. The host chooses **Admit**.
 4. Try **Room chat**, then open a call with both devices off. For coding, choose **Share for live editing…** and select disposable text files. Use **Open in Explorer** in each window. The host reviews changes before writing to disk.
-5. End the room and press Ctrl+C in the server terminal. For recovery limits, see [connection recovery](reliability.md).
+5. End the room. If you started a local server, press Ctrl+C in its terminal. For recovery limits, see [connection recovery](reliability.md).
 
-### Across computers
+### Optional self-hosting
 
-Local server always points to the current computer. For internet use, run one [portable server](portable-server.md) behind trusted HTTPS or use the matching source revision on a managed service. In **Room server settings**, set `vsMeet.serverUrl` to the HTTPS origin, without a path. Select **Custom server** on all clients. The existing **VS Meet · Singapore** preview runs Phase 5, so it supports calls but lacks file sharing and chat.
+Extract the server ZIP into its own folder. In that folder, run `node server/index.js`. No npm install or build is needed. Leave the terminal running. Check [server health](http://127.0.0.1:3737/health) for `{"status":"ok"}`.
+
+Local server always points to the current computer. For internet use, run one [portable server](portable-server.md) behind trusted HTTPS or use the matching source revision on a managed service. In **Room server settings**, set `vsMeet.serverUrl` to the HTTPS origin, without a path. Select **Custom server** on all clients.
 
 Room codes expire on host exit or server restart. A sleeping service may need up to 90 seconds for initial connection. WebRTC calls may need a TURN relay on restrictive networks. Read the [call guide](../meeting/README.md) before testing outside a trusted network. A working room server alone does not guarantee media connectivity.
 
@@ -62,7 +64,7 @@ The first list should be empty and the second should contain only `manmith-git.v
 ## Maintainer release checklist
 
 - Update the manifest, lockfile, changelog, installation examples and versioned launch target together. Run the build and native checks above.
-- Review the branch and CI results before merging. Prepare a GitHub release from the reviewed commit, tag it `v0.10.0`, and attach the VSIX, server ZIP and checksum file. Include the matching server requirement and preview limitations. The local build never publishes.
+- Review the branch and CI results before merging. Pushing the `v0.10.0` tag to this repository triggers the preview release job. It waits for checks, builds the VSIX, server ZIP and checksums, then verifies the published downloads. The local build never publishes.
 - For Render, review the branch and free plan in the existing service. Use one instance with `npm ci --omit=dev --ignore-scripts`, `npm start`, Node.js 24, `HOST=0.0.0.0` and the platform-provided port. Keep the health path at `/health`. Schedule deployment when rooms are empty. Verify health, admission, chat, shared editing and a call on the deployed origin before updating the hosted preview instructions.
 - Before Marketplace submission, verify the publisher ID, public source links and supported VS Code versions. In a clean checkout with the [official packaging tool](https://code.visualstudio.com/api/working-with-extensions/publishing-extension), inspect `vsce ls`, then run `vsce package --out dist/marketplace-0.10.0.vsix`. Inspect dependencies and repeat the clean installation test using that file. Keep the independently verified local VSIX intact. Publish only through the authorized publisher account.
 

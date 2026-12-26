@@ -1,6 +1,6 @@
 # Connection recovery and guest removal
 
-Use the current local room server and extension together. The Singapore preview still runs Phase 5. In **Run and Debug**, choose **VS Meet + local server** and press F5. For two participants on one machine, launch a [second development window](development.md#phase-3-acceptance-checklist) and select **Local server** in both.
+Guest removal and recovery work with **VS Meet · Singapore**. Use a local server for deliberate restart tests. In **Run and Debug**, choose **VS Meet + local server** and press F5. For two participants on one machine, launch a [second development window](development.md#phase-3-acceptance-checklist) and select **Local server** in both.
 
 ## If a connection drops
 
