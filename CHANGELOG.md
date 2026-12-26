@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 preview · 26 December 2026
+
+Phase 10 packages the desktop extension and a portable room server with runtime dependencies, MIT licensing, checksums and [installation checks](docs/distribution.md).
 
 ### Fixed
 

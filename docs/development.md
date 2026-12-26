@@ -99,4 +99,8 @@ Run `node --test tests/reliability.test.js` for simultaneous admission, removal,
 
 The sidebar check above also exercises the recovery controls. The four-person WebRTC check removes an active guest and verifies that the guest releases both synthetic devices before the host closes the room.
 
+## Phase 10 distribution checks
+
+Run `npm run package` and `npm run verify:release`. The verification starts the extracted server on loopback and exercises four clients from the unpacked VSIX. Use the [clean install steps](distribution.md#verify-the-installed-extension) for native activation and sidebar checks.
+
 [Return to the README](../README.md)

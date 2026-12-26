@@ -4,9 +4,19 @@
 
 Invite a teammate to review a bug. Share a room code, approve their request and choose the files they can read. They open the code in their own editor while you talk through the problem.
 
-**Phase 9 · Reliability and security** adds [guest removal and connection recovery](docs/reliability.md). A guest can request admission again after a dropped connection. If the host loses the connection, the host can review unsaved shared edits in untitled documents before creating a new room.
+## Install the 0.10.0 preview
+
+1. In desktop VS Code, run **Extensions: Install from VSIX…** and choose `vs-meet-extension-0.10.0.vsix`.
+2. Extract `vs-meet-server-0.10.0.zip`. From the extracted folder run `node server/index.js` with Node.js 24. Keep the process running.
+3. Run **VS Meet: Open Room Setup** and choose **Local server**. Create a room and admit a teammate. For separate computers, point both clients to a shared HTTPS server running the matching version.
+
+See the [installation and distribution guide](docs/distribution.md) for checksums, self-hosting and building from source. The hosted Singapore preview still supports calls only.
+
+## Collaborate
 
 Use [room chat and live cursors](docs/presence.md) to follow teammates. Choose a read-only snapshot or explicitly allow edits. The host reviews and saves changes to disk. See the [editing walkthrough](docs/editing.md).
+
+The host can [remove guests or recover unsaved drafts](docs/reliability.md) after a connection loss. A returning guest needs fresh approval.
 
 [Session flowchart](docs/architecture.md) · [Roadmap](ROADMAP.md) · [Development setup](docs/development.md) · [Contributing](CONTRIBUTING.md)
 
@@ -46,7 +56,7 @@ The default **Local server** keeps signaling on this computer. For self-hosting,
 
 ## Share files
 
-Use the local Phase 9 server for guest removal, file sharing, live cursors and chat. The Singapore preview still runs Phase 5.
+Use the matching server for guest removal, file sharing, live cursors and chat.
 
 For live editing choose **Share for live editing…** and select text files up to 16 KiB each. Everyone opens the shared copy from **VS Meet · Shared files** in Explorer. The host uses **VS Meet: Save Shared File to Disk** to persist a reviewed revision. Ctrl+S updates the virtual buffer only.
 

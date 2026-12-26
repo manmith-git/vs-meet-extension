@@ -10,6 +10,22 @@
   ],
   "configurations": [
     {
+      "name": "Test installed VS Meet VSIX",
+      "presentation": { "order": 5 },
+      "type": "extensionHost",
+      "request": "launch",
+      "args": [
+        "--extensionDevelopmentPath=${workspaceFolder}/.vscode-test/release/extensions/manmith-git.vs-meet-extension-0.10.0",
+        "--extensionTestsPath=${workspaceFolder}/tests/installed/run.cjs",
+        "--extensions-dir=${workspaceFolder}/.vscode-test/release/extensions",
+        "--user-data-dir=${workspaceFolder}/.vscode-test/release/user",
+        "--new-window",
+        "--skip-welcome",
+        "--skip-release-notes",
+        "--disable-extensions"
+      ]
+    },
+    {
       "name": "Test VS Meet workspace",
       "presentation": { "order": 4 },
       "type": "extensionHost",

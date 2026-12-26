@@ -27,10 +27,19 @@ test('license and package metadata agree', () => {
   }
 });
 
+test('the installed VSIX check targets the current release version', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const launch = JSON.parse(read('.vscode/launch.json'));
+  const check = launch.configurations.find(item => item.name === 'Test installed VS Meet VSIX');
+  assert.ok(check.args.some(value => value.endsWith('/extensions/' + pkg.publisher + '.' + pkg.name + '-' + pkg.version)));
+  assert.ok(read('docs/distribution.md').includes(pkg.name + '-' + pkg.version + '.vsix'));
+  assert.ok(read('docs/distribution.md').includes('vs-meet-server-' + pkg.version + '.zip'));
+});
+
 function* markdown(dir) {
   for (const item of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, item.name);
-    if (item.isDirectory() && !['.git', 'node_modules'].includes(item.name)) {
+    if (item.isDirectory() && !['.git', 'node_modules', '.vscode-test', 'dist'].includes(item.name)) {
       yield* markdown(path);
     } else if (item.isFile() && item.name.endsWith('.md')) {
       yield path;

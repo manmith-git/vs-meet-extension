@@ -13,7 +13,7 @@ The first release targets desktop VS Code, one host and up to three guests. Each
 | 7 | Concurrent editing | Two people edit the same document. After reconnect, both see identical text and the host saves it once. |
 | 8 | Presence and chat | Cursors and selections track edits. Leaving clears presence. Chat stays in its room. |
 | 9 | Reliability and security | Test simultaneous joins, dropped connections, revoked access, host exit and server restarts. |
-| 10 | Distribution | Verify a clean VSIX install and a self-hosted deployment from the published instructions. |
+| 10 | [Distribution](docs/distribution.md) | Verify a clean VSIX install and a self-hosted deployment from the release instructions. |
 
 ## Scope
 

@@ -1,8 +1,13 @@
 {
   "name": "vs-meet-extension",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "extensionKind": ["ui"],
   "displayName": "VS Meet",
+  "icon": "extension/media/icon.png",
+  "galleryBanner": { "color": "#101c35", "theme": "dark" },
+  "keywords": ["collaboration", "pair programming", "WebRTC", "video chat", "live editing"],
+  "homepage": "https://github.com/manmith-git/vs-meet-extension",
+  "bugs": { "url": "https://github.com/manmith-git/vs-meet-extension/issues" },
   "publisher": "manmith-git",
   "categories": [
     "Other"
@@ -70,7 +75,7 @@
     }
   },
   "private": true,
-  "description": "Open-source voice, video and shared coding for small teams in VS Code.",
+  "description": "Pair program with up to four people in VS Code. Share selected files, edit together, chat and join WebRTC voice and video calls.",
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -84,11 +89,16 @@
   "scripts": {
     "test": "node --test",
     "check": "npm test",
+    "package": "node scripts/package.js",
+    "verify:release": "node scripts/verify-release.js",
     "start": "node server/index.js"
   },
   "dependencies": {
     "express": "^5.2.1",
     "socket.io": "^4.8.4",
     "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "fflate": "0.8.3"
   }
 }

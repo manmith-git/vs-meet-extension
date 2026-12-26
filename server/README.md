@@ -1,5 +1,7 @@
 # Room server
 
+For the portable build, extract the matching server ZIP and follow the [portable server instructions](../docs/portable-server.md). The ZIP already contains the production dependencies.
+
 Run `npm ci` and `npm start` from the repository root with Node.js 24. The default address is `http://127.0.0.1:3737`. Check [the local health endpoint](http://127.0.0.1:3737/health) for a JSON response. Press Ctrl+C to stop the process. VS Code's combined debug configuration starts this service for you.
 
 ## Connect multiple computers
