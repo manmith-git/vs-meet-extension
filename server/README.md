@@ -21,7 +21,7 @@ On a Phase 7 server the host can specify an editable file count when publishing 
 | --- | --- | --- |
 | `room:enter` | Client to server | One Create or Join attempt per connection. Send mode, display name and optional code. |
 | `room:state` | Server to client | Pending guests receive only the waiting state and code. Members receive the roster. Only the host receives pending requests. |
-| `room:moderate` | Host to server | Approve or deny a pending request by its server-issued ID. |
+| `room:moderate` | Host to server | Approve or deny a pending request. With `canRemove`, the host can also send `remove` with an active guest's current ID. |
 | `room:closed` | Server to client | Give a reason for denial, timeout, a full room or host departure. |
 | `voice:join`, `voice:leave` | Member to server | Assign or revoke a voice ID without changing room membership. |
 | `voice:mute`, `voice:camera` | Member to server | Publish the member's reported device states in the roster. |
@@ -34,6 +34,10 @@ On a Phase 7 server the host can specify an editable file count when publishing 
 The server accepts up to eight pending requests per room. A request expires after 60 seconds. Pending guests occupy no seats. Approval rechecks the [capacity](../shared/constants.js) before updating membership. At four participants, any remaining requests are rejected.
 
 This development service holds room state in memory. Restarting it clears all rooms. There is no account verification, automatic reconnection or persistent session storage. The server sees display names, room codes, requested file lists and file data. It does not persist files or receive audio and video. See the [workspace limits and privacy model](../docs/workspace.md).
+
+### Shutdown and removal
+
+On shutdown the server invalidates room codes, clears pending requests and attempts to notify connected clients before closing. A restarted process has no previous sessions. A host can remove one guest without stopping the room. The server checks membership again when a delayed file response arrives. Guests need a new approval to return. See [recovery and revocation](../docs/reliability.md).
 
 ### Phase 8 presence and chat
 

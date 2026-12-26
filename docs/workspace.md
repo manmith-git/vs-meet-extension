@@ -6,14 +6,14 @@ A host can share selected files from one local folder with the other three seats
 
 ## Try it locally
 
-1. Use the Phase 6 checkout for both clients and the room server. Start **VS Meet + local server** in Run and Debug. Open the [second development window](development.md#phase-3-acceptance-checklist) and select **Local server** on both clients.
+1. Use the current checkout for both clients and the room server. Start **VS Meet + local server** in Run and Debug. Open the [second development window](development.md#phase-3-acceptance-checklist) and select **Local server** on both clients.
 2. Create a room and admit the guest. Verify the person before approving. Display names are self-reported.
 3. In the host sidebar, choose **Share folder…**. For a first test, pick [the sandbox](../tests/fixture). Review the eligible paths, check the files you want to share, then confirm **Share snapshot**. Nothing is selected by default.
 4. As the guest, choose **Open in Explorer**. Expand **VS Meet · Shared files**, then open a file. It opens as a read-only document in an editor. The guest's own project stays open. No local project folder is created.
 5. Edit and save on the host. The guest still sees the reviewed snapshot. Select **Stop sharing** and share again to publish a new version.
 6. Stop sharing or leave the room. The Explorer tree disappears and further requests fail. Existing copies, editor buffers and history may remain on guest machines.
 
-The Phase 5 Singapore service can still host calls. Sharing requires a Phase 6 room server. A **calls only** notice means the connected server lacks workspace support.
+The Phase 5 Singapore service can still host calls. Sharing requires Phase 6 or later. A **calls only** notice means the connected server lacks workspace support.
 
 ## Privacy and limits
 

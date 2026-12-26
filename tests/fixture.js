@@ -32,7 +32,7 @@ export async function fixture(t, options) {
     await until(() => participant.state.phase === 'active');
     return participant;
   }
-  return { host, guest, client, code, admit, url };
+  return { host, guest, client, code, admit, url, server };
 }
 
 export async function until(check, timeout = 3500) {

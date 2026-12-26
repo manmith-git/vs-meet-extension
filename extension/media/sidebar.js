@@ -182,6 +182,15 @@
         tag.className = 'badge';
         tag.textContent = 'Host';
         row.append(tag);
+      } else if (host && state.canRemove) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'remove';
+        button.textContent = 'Remove';
+        button.setAttribute('aria-label', 'Remove ' + person.name);
+        button.addEventListener('click', () =>
+          vscode.postMessage({ type: 'moderate', id: person.id, decision: 'remove' }));
+        row.append(button);
       }
       return row;
     }));
@@ -216,7 +225,14 @@
 
   function render(state) {
     const { phase } = state;
-    if (phase !== 'active' && self) resetChat();
+    if (phase !== 'active' && self) {
+      resetChat();
+      byId('members').replaceChildren();
+      byId('requests').replaceChildren();
+      byId('room-id').textContent = '';
+      clearTimeout(copyTimer);
+      byId('copy').textContent = 'Copy';
+    }
     const changed = previousPhase !== phase;
     previousPhase = phase;
     setup.hidden = phase !== 'idle';
@@ -227,9 +243,19 @@
       idle: 'Setup', connecting: 'Connecting', waiting: 'Pending', active: 'Connected',
     }[phase];
 
+    const recovery = phase === 'idle' && Boolean(state.retry || state.draftCount);
+    byId('recovery').hidden = !recovery;
+    byId('interruption').textContent = recovery ? state.notice : '';
+    byId('reviewDrafts').hidden = byId('draft-hint').hidden = !state.draftCount;
+    byId('draft-hint').textContent = state.draftCount
+      ? 'Unsaved files (' + state.draftCount + ') are in memory. Review before closing this window.' : '';
+    byId('retry').hidden = byId('retry-hint').hidden = !state.retry;
+    byId('retry-hint').textContent = state.retry
+      ? 'As ' + state.retry.name + ' on ' + state.retry.origin + '. Calls stay off.' : '';
+    byId('retry').textContent = state.retry?.mode === 'join' ? 'Request to rejoin' : 'Create a new room';
     if (phase === 'idle') {
-      showError('form', state.notice);
-      if (changed) byId('name').focus();
+      showError('form', recovery ? '' : state.notice);
+      if (changed) byId(state.draftCount ? 'reviewDrafts' : state.retry ? 'retry' : 'name').focus();
       return;
     }
     if (phase === 'active') {
@@ -277,7 +303,7 @@
     }
   });
   for (const type of ['copy', 'settings', 'leave', 'voice', 'external', 'mute', 'stopCamera', 'hangup',
-    'share', 'editShare', 'stopShare', 'browse']) {
+    'share', 'editShare', 'stopShare', 'browse', 'retry', 'reviewDrafts']) {
     byId(type).addEventListener('click', () => vscode.postMessage({ type }));
   }
   vscode.postMessage({ type: 'ready' });

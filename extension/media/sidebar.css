@@ -61,6 +61,15 @@ button:disabled { opacity: .55; cursor: default; }
 .workspace h3 { margin: 0; }
 .workspace button { margin-top: 10px; border-color: var(--edge); color: var(--accent); }
 .workspace #stopShare { color: var(--vscode-errorForeground); }
+#recovery {
+  border-left: 3px solid var(--accent); background: var(--tint); padding: 10px;
+  margin-bottom: 16px; overflow-wrap: anywhere;
+}
+#recovery button { margin-top: 8px; color: var(--accent); border-color: var(--edge); }
+#members .remove {
+  width: auto; margin-left: auto; font-size: .88em; padding: 3px 6px;
+  color: var(--vscode-errorForeground); border-color: var(--edge);
+}
 .peer-0 { --peer: #59c3ff; }
 .peer-1 { --peer: #ffaf56; }
 .peer-2 { --peer: #c7a1ff; }

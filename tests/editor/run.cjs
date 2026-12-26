@@ -16,7 +16,7 @@ exports.run = async function run() {
   try {
     const { installExplorer } = await import('../../extension/src/explorer.js');
     const { fixture, until } = await import('../fixture.js');
-    const { host, admit } = await fixture({ after: fn => cleanup.push(fn) }, { startupTimeout: 15_000 });
+    const { host, admit, server } = await fixture({ after: fn => cleanup.push(fn) }, { startupTimeout: 15_000 });
     host.workspace.share([{ path: 'src/demo.js', data: Buffer.from('const greeting = "hello";') }]);
     const guest = await admit('Guest');
     const explorer = installExplorer(vscode, { subscriptions }, guest);
@@ -70,7 +70,24 @@ exports.run = async function run() {
     await until(() => guest.state.workspace === null);
     explorer.sync(guest.state);
     await assert.rejects(async () => vscode.workspace.fs.readFile(liveUri));
-    const passed = 'Passed: Explorer, live edits, guest selection, host cursor, chat, private tab cleanup, save and revocation.';
+    host.workspace.share([{ path: 'draft.js', data: Buffer.from('before') }], true);
+    await until(() => host.state.editable);
+    const draft = await (await host.workspace.browse()).open(0);
+    draft.replace('after interruption');
+    await server.close();
+    await until(() => host.state.draftCount === 1);
+    const { reviewDrafts } = await import('../../extension/src/recovery.js');
+    // Select the synthetic file without prompting. VS Code opens the actual editor.
+    await reviewDrafts({
+      workspace: vscode.workspace,
+      window: { showQuickPick: items => items, showTextDocument: vscode.window.showTextDocument },
+    }, host);
+    const recovered = vscode.window.activeTextEditor.document;
+    assert.equal(recovered.isUntitled, true);
+    assert.equal(recovered.getText(), 'after interruption');
+    assert.equal(recovered.languageId, 'plaintext');
+    await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
+    const passed = 'Passed: Explorer, live edits, guest selection, host cursor, chat, private tab cleanup, save, revocation and untitled draft recovery.';
     report(passed);
     console.log(passed);
   } catch (error) {

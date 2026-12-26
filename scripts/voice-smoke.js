@@ -76,7 +76,10 @@ try {
     if (result === 'released') released.add(i);
     if (result === 'continuous') continuous.add(i);
   });
-  await waitFor(() => clients[0].state.members.every(m => m.voice), 20);
+  await waitFor(() => {
+    if (browser.exitCode !== null) throw new Error('Browser exited during setup with code ' + browser.exitCode);
+    return clients[0].state.members.every(m => m.voice);
+  }, 20);
   await waitFor(() => {
     if (browser.exitCode !== null) throw new Error('Browser exited early.');
     return heard.size === 4;
@@ -87,9 +90,14 @@ try {
   clients[1].muteVoice();
   await waitFor(() => stopped.has(1) && clients[0].state.members[1].voice.muted);
   assert.deepEqual(clients[0].state.members.map(p => p.voice.muted), [false, true, false, false]);
+  clients[0].moderate(clients[3].state.self, 'remove');
+  await waitFor(() => stopped.has(3) && released.has(3) && clients[3].state.phase === 'idle' &&
+    clients.slice(0, 3).every(c => c.state.members?.length === 3));
+  assert.deepEqual(clients[0].state.members.map(p => p.voice.camera), [true, true, false]);
+  assert.deepEqual(clients[0].state.members.map(p => p.voice.muted), [false, true, false]);
   clients[0].leave();
   await waitFor(() => stopped.size === 4 && released.size === 4 && clients.every(c => c.state.phase === 'idle'));
-  console.log('Passed: 12 audio and 12 video streams, ICE restart, camera off with continuous audio, mute and cleanup.');
+  console.log('Passed: 12 audio and 12 video streams, ICE restart, camera off with continuous audio, mute, removal and cleanup.');
 } finally {
   for (const client of clients) client.leave();
   browser?.kill();

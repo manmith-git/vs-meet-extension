@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { createVoiceBridge } from './voice.js';
 import { workspaceSession } from './workspace.js';
 import { CHAT_HISTORY, chatText } from '../../shared/social.js';
+import { SERVER_STOPPING } from '../../shared/constants.js';
 
 export const HOSTED_SERVER = 'https://vs-meet-rooms.onrender.com';
 export const LOCAL_SERVER = 'http://127.0.0.1:3737';
@@ -96,6 +97,7 @@ export function createConnection(update, onMessage = () => {}) {
   let bridge;
   let opening;
   let workspace;
+  let drafts = [];
 
   function stopVoice() {
     opening = undefined;
@@ -127,7 +129,7 @@ export function createConnection(update, onMessage = () => {}) {
     update(state);
   }
 
-  function leave(notice = '') {
+  function leave(notice = '', retry) {
     messages.length = 0;
     stopVoice();
     workspace?.dispose();
@@ -137,11 +139,13 @@ export function createConnection(update, onMessage = () => {}) {
     socket = undefined;
     previous?.removeAllListeners();
     previous?.disconnect();
-    render({ phase: 'idle', notice });
+    render({ phase: 'idle', notice, retry, draftCount: drafts.length });
   }
 
-  function enter(server, { mode, code, name }) {
-    if (socket) return;
+  function enter(server, setup) {
+    if (socket || drafts.length) return;
+    const { mode, code, name } = setup;
+    const retrying = setup === state.retry ? state.retry : undefined;
     let origin;
     try {
       origin = serverOrigin(server);
@@ -172,7 +176,7 @@ export function createConnection(update, onMessage = () => {}) {
     // Allow a sleeping free instance to start. Never replay a room creation.
     const failed = () => leave('Cannot reach ' + origin + '. ' +
       (problem || 'No response from the room server.') +
-      (remote ? ' Check your network or server selection.' : ' Start VS Meet + local server or select VS Meet · Singapore.'));
+      (remote ? ' Check your network or server selection.' : ' Start VS Meet + local server or select VS Meet · Singapore.'), retrying);
     deadline = setTimeout(failed, remote ? 90_000 : 12_000);
     client.once('connect', () => {
       if (socket !== client) return;
@@ -187,9 +191,25 @@ export function createConnection(update, onMessage = () => {}) {
       if (!client.active || !remote) return failed();
       render({ phase: 'connecting', remote, origin, problem, attempts: ++attempts });
     });
-    client.once('disconnect', () => leave('Connection lost. Start or join a room again.'));
-    client.once('room:closed', reason => leave(String(reason)));
+    function interrupted(reason) {
+      if (socket !== client) return;
+      const started = state.phase === 'active' || state.phase === 'waiting';
+      const host = started && mode === 'create';
+      // Keep host work outside the webview and never replay a share, a chat
+      // message, a media preference or a previous admission.
+      if (host) drafts = workspace.drafts();
+      const retry = started && (host || !reason) ? { origin, mode, name, code } :
+        !started && !reason ? retrying : undefined;
+      const lost = host ? 'Connection lost. Start a new room and share its new code.' :
+        started ? 'Connection lost. Request access again if the host is still online.' :
+          'Connection lost during setup. Try again.';
+      leave(reason === SERVER_STOPPING && !host ? reason + ' Ask the host for a new code.' :
+        reason || lost, retry);
+    }
+    client.once('disconnect', () => interrupted());
+    client.once('room:closed', reason => interrupted(String(reason)));
     client.on('room:state', next => {
+      if (socket !== client) return;
       clearTimeout(deadline);
       render({ ...next, origin, transport: client.io.engine.transport.name });
     });
@@ -198,6 +218,15 @@ export function createConnection(update, onMessage = () => {}) {
 
   return {
     enter, leave, openVoice, stopVoice,
+    retry() {
+      if (state.phase === 'idle' && state.retry) enter(state.retry.origin, state.retry);
+    },
+    get drafts() { return drafts.slice(); },
+    clearDrafts() {
+      if (state.phase !== 'idle') return;
+      drafts = [];
+      render({ ...state, draftCount: 0 });
+    },
     muteVoice() { bridge?.mute(); },
     stopCamera() { bridge?.stopCamera(); },
     get state() { return state; },
@@ -214,10 +243,11 @@ export function createConnection(update, onMessage = () => {}) {
     },
     get workspace() { return workspace; },
     moderate(id, decision) {
-      if (state.phase === 'active' && state.self === state.host &&
-          ['approve', 'deny'].includes(decision) && state.requests.some(r => r.id === id)) {
-        socket.emit('room:moderate', { id, decision });
-      }
+      if (state.phase !== 'active' || state.self !== state.host || id === state.self) return;
+      const allowed = decision === 'remove'
+        ? state.canRemove && state.members.some(member => member.id === id)
+        : ['approve', 'deny'].includes(decision) && state.requests.some(r => r.id === id);
+      if (allowed) socket.emit('room:moderate', { id, decision });
     },
   };
 }

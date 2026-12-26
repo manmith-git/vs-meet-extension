@@ -93,4 +93,10 @@ For an optional sidebar check, pass the executable path of an installed Chromium
 node scripts/chat-smoke.js "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 ```
 
+## Phase 9 reliability checks
+
+Run `node --test tests/reliability.test.js` for simultaneous admission, removal, transport drops, an in-flight file read and a server restart on the same port. Use **Test VS Meet workspace** to verify that a recovered draft opens as an untitled plain-text editor. Follow the [restart walkthrough](reliability.md#repeat-the-restart-check) for manual testing.
+
+The sidebar check above also exercises the recovery controls. The four-person WebRTC check removes an active guest and verifies that the guest releases both synthetic devices before the host closes the room.
+
 [Return to the README](../README.md)

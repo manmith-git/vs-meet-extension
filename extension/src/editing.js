@@ -168,6 +168,11 @@ export function createEditing(socket, state) {
   });
 
   return {
+    drafts() {
+      if (!host()) return [];
+      return [...documents.values()].filter(doc => doc.text !== doc.savedText)
+        .map(doc => ({ path: originals[doc.index].path, text: doc.text }));
+    },
     unsaved() {
       return Boolean(host() && [...documents.values()].some(doc => doc.text !== doc.savedText));
     },

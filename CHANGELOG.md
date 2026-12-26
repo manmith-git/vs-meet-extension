@@ -10,6 +10,8 @@
 
 ### Added
 
+- Phase 9 host-controlled guest removal, fresh admission after a connection drop, shutdown notices and [local recovery of unsaved host drafts](docs/reliability.md).
+
 - Phase 8 room chat with unread counts and temporary history, plus color-coded cursors and selections in live files. See the [walkthrough](docs/presence.md).
 
 - Phase 7 optional live text editing, shared Explorer documents, concurrent edit handling, fresh synchronization on readmission and host-confirmed disk saves.

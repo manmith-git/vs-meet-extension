@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { MAX_PARTICIPANTS, DEFAULT_MEDIA } from '../../shared/constants.js';
 import { reviewSetup, formatRoomCode } from '../../shared/setup.js';
 import { installExplorer } from './explorer.js';
+import { reviewDrafts, readyToEnter } from './recovery.js';
 import { CHAT_HISTORY, CHAT_LIMIT } from '../../shared/social.js';
 import { createConnection, roomServer, LOCAL_SERVER, HOSTED_SERVER } from './connection.js';
 
@@ -17,6 +18,14 @@ export function activate(context) {
   const connection = createConnection(state => {
     explorer.sync(state);
     sendState(state);
+    if (state.draftCount && !sidebar?.visible) {
+      void vscode.window.showWarningMessage(
+        'VS Meet disconnected. Unsaved shared drafts are available until you close this window.',
+        'Review drafts',
+      ).then(action => {
+        if (action && connection.state === state) return reviewDrafts(vscode, connection);
+      });
+    }
     if (state.phase === 'active' && openOnAdmission) {
       openOnAdmission = false;
       void launchVoice(false);
@@ -76,9 +85,15 @@ export function activate(context) {
           case 'enter': {
             const { setup, errors } = reviewSetup(message);
             if (errors) return webview.postMessage({ type: 'errors', errors });
-            if (connection.state.phase !== 'idle') return;
+            if (!await readyToEnter(vscode, connection) || connection.state.phase !== 'idle') return;
             openOnAdmission = setup.microphone;
             return connection.enter(roomServer(message.server, configured()), setup);
+          }
+          case 'reviewDrafts': return reviewDrafts(vscode, connection);
+          case 'retry': {
+            if (!connection.state.retry || !await readyToEnter(vscode, connection)) return;
+            openOnAdmission = false;
+            return connection.retry();
           }
           case 'voice': return launchVoice(false);
           case 'share': return explorer.share();
@@ -104,7 +119,20 @@ export function activate(context) {
           case 'hangup': return connection.stopVoice();
           case 'settings':
             return vscode.commands.executeCommand('workbench.action.openSettings', 'vsMeet.serverUrl');
-          case 'moderate': return connection.moderate(message.id, message.decision);
+          case 'moderate': {
+            if (message.decision === 'remove') {
+              const { self, host, members, canRemove } = connection.state;
+              if (!canRemove || self !== host || self === message.id) return;
+              const guest = members.find(member => member.id === message.id);
+              if (!guest) return;
+              const answer = await vscode.window.showWarningMessage('Remove ' + guest.name + ' from this room?', {
+                modal: true,
+                detail: 'This ends their call, chat and file access. They can request admission again.',
+              }, 'Remove');
+              if (answer !== 'Remove' || self !== connection.state.self) return;
+            }
+            return connection.moderate(message.id, message.decision);
+          }
           case 'copy': {
             const { phase, code } = connection.state;
             const invite = formatRoomCode(code);

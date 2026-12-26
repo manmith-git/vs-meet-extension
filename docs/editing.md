@@ -4,7 +4,7 @@ Phase 7 lets one host and up to three approved guests edit the same text in VS C
 
 ## Start a session
 
-1. Run **VS Meet + local server** from the Phase 7 checkout. Start a [second extension window](development.md#phase-3-acceptance-checklist). Both clients should select **Local server**. For multiple machines use the same trusted Phase 7 HTTPS server. The Phase 5 Singapore preview supports calls only.
+1. Run **VS Meet + local server** from the current checkout. Start a [second extension window](development.md#phase-3-acceptance-checklist). Both clients should select **Local server**. For multiple machines use the same trusted HTTPS server running the current version. The Phase 5 Singapore preview supports calls only.
 2. Create a room, verify the guest and approve their request. The host chooses **Share for live editing…**, selects a local folder, checks the files to share and confirms **Allow live editing**. To offer read-only access instead, choose [Share folder…](workspace.md).
 3. Both host and guest choose **Open in Explorer** and open the same file under **VS Meet · Shared files**. Type in this shared editor. Changes in a regular local project tab stay separate.
 4. Edit different lines, then type at the same position. All participants should see the same final text. Joining a call is optional.
@@ -17,6 +17,8 @@ Phase 7 lets one host and up to three approved guests edit the same text in VS C
 Typing sends changes immediately. **Ctrl+S and auto-save only mark the virtual buffer saved.** Neither writes to the original project. The host's separate save action checks the reviewed revision, unsaved local editor changes, the original file identity and its disk contents. It refuses to overwrite unexpected changes. If it stops, copy out the shared text, reconcile the local version and start a fresh share.
 
 The share is temporary. Host disconnects, server restarts and stopping the share end the live session. A guest who disconnects must request admission again. Unconfirmed edits do not replay automatically. If editing pauses, copy the affected text before leaving and compare it with the new shared tab when you return.
+
+If the host loses the connection while VS Code stays open, choose **Review unsaved drafts**. See [recovery and its limits](reliability.md#recover-unsaved-host-edits).
 
 ## Limits and permissions
 

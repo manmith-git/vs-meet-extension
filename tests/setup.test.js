@@ -29,7 +29,7 @@ test('malformed messages and invalid names are rejected', () => {
   for (const message of [null, {}, { ...host, mode: 'approve' }, { ...host, camera: 'true' }]) {
     assert.ok(reviewSetup(message).errors.form);
   }
-  for (const name of [null, 'a'.repeat(41), 'a\nb']) {
+  for (const name of [null, 'a'.repeat(41), 'a\nb', 'a\u202eb', 'a\u2028b', 'a\ud800']) {
     assert.ok(reviewSetup({ ...host, name }).errors.name);
   }
 });

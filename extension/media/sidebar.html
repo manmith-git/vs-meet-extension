@@ -16,6 +16,13 @@
       <h1>VS Meet</h1>
       <span class="badge" id="badge">Setup</span>
     </header>
+    <section id="recovery" hidden aria-label="Connection recovery">
+      <p role="status" id="interruption"></p>
+      <p class="hint" id="draft-hint" hidden></p>
+      <button type="button" id="reviewDrafts" hidden>Review unsaved drafts</button>
+      <p class="hint" id="retry-hint" hidden></p>
+      <button type="button" id="retry" hidden></button>
+    </section>
     <form id="setup" novalidate>
       <div class="modes" role="group" aria-label="Room action">
         <button type="button" id="create" aria-pressed="true">Create Room</button>

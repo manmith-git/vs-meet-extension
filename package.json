@@ -1,6 +1,6 @@
 {
   "name": "vs-meet-extension",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "extensionKind": ["ui"],
   "displayName": "VS Meet",
   "publisher": "manmith-git",

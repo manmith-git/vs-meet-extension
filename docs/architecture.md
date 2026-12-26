@@ -85,6 +85,12 @@ The server assigns each admitted participant one of four colors. The sidebar and
 
 Each editor sends its primary selection against a confirmed revision. Peers translate the two offsets across accepted changes and any queued local edits. Opening a file prompts other participants to resend their current positions. Switching to a private file clears the previous position without sending the new file name. See [room chat and live cursors](presence.md).
 
+### Recovery and revocation
+
+The host can revoke one guest's session. The server checks the host's connection and the target's current membership. The guest drops chat, file bindings and the call bridge. A dropped guest can request a new seat and receives a fresh copy only after host approval.
+
+A host disconnect or server restart ends the room. If the host extension survives, it retains only changed, unsaved file drafts in memory for [local recovery](reliability.md). The sidebar receives the count. The host selects files through VS Code and opens them in untitled editors. Creating a new room starts with an empty share.
+
 ### Privacy boundary
 
 The relay can read shared files, edits, cursor positions and chat messages. Ending a room stops future access but cannot recall copies already received by a guest. See the [security policy](../SECURITY.md).

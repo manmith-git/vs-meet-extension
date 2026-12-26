@@ -20,7 +20,8 @@ export function reviewSetup(input) {
   const code = input.mode === 'join' ? formatRoomCode(input.code) : null;
   const errors = {};
   if (!name) errors.name = 'Enter your display name.';
-  else if (name.length > 40 || /[\u0000-\u001f\u007f]/.test(name)) {
+  else if (name.length > 40 || !name.isWellFormed() ||
+      /[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]/.test(name)) {
     errors.name = 'Use up to 40 characters on one line.';
   }
   if (input.mode === 'join' && !code) {

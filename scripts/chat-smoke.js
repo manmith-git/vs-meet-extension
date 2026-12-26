@@ -16,7 +16,8 @@ function exercise() {
   const get = id => document.getElementById(id);
   const emit = data => window.dispatchEvent(new MessageEvent('message', { data }));
   const room = self => emit({ type: 'state', state: {
-    phase: 'active', social: true, self, host: self, members: [{ id: self, name: 'Host', color: 0 }],
+    phase: 'active', social: true, self, host: self, canRemove: true,
+    members: [{ id: self, name: 'Host', color: 0 }, { id: 'two', name: 'Guest', color: 1 }],
     requests: [], workspace: null, editable: false,
   } });
   const check = (condition, name) => {
@@ -55,8 +56,20 @@ function exercise() {
   const limit = Number(log.dataset.limit);
   receive(Array.from({ length: limit + 3 }, (_, i) => ({ ...incoming, id: String(i) })));
   check(log.childElementCount === limit, 'history limit');
-  emit({ type: 'state', state: { phase: 'idle' } });
+  check(get('members').querySelectorAll('.remove').length === 1, 'only guests removable');
+  get('members').querySelector('.remove').click();
+  check(window.last.decision === 'remove' && window.last.id === 'two', 'remove guest');
+  const retry = { name: 'Host', mode: 'create', origin: 'http://localhost:3737' };
+  emit({ type: 'state', state: { phase: 'idle', retry, draftCount: 1, notice: 'Connection lost' } });
+  check(!get('recovery').hidden && !get('reviewDrafts').hidden, 'drafts available');
+  get('reviewDrafts').click();
+  check(window.last.type === 'reviewDrafts', 'review');
+  emit({ type: 'state', state: { phase: 'idle', retry: { ...retry, mode: 'join' } } });
+  check(get('reviewDrafts').hidden && get('retry').textContent === 'Request to rejoin', 'rejoin');
+  get('retry').click();
+  check(window.last.type === 'retry', 'retry');
   room('new session');
+  check(get('recovery').hidden, 'hide recovery');
   receive([incoming]);
   check(log.childElementCount === 0 && !input.value && get('unread').hidden, 'session cleanup');
   document.body.textContent = 'VS_MEET_CHAT_PASSED';
@@ -82,7 +95,7 @@ try {
     '--dump-dom', pathToFileURL(path).href], { encoding: 'utf8', timeout: 30000, windowsHide: true });
   assert.equal(result.status, 0, result.error?.message || result.stderr?.slice(-400));
   assert.match(result.stdout, /<body>\s*VS_MEET_CHAT_PASSED\s*<\/body>/, result.stdout.slice(-240));
-  console.log('Passed: sidebar chat, literal text, duplicate handling, drafts, limits and cleanup.');
+  console.log('Passed: chat, plain text, drafts, limits, guest removal, recovery and cleanup.');
 } finally {
   await rm(dir, { recursive: true, force: true, maxRetries: 4 });
 }

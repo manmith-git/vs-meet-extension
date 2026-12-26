@@ -25,6 +25,7 @@ export function workspaceSession(socket, state) {
 
   return {
     unsaved: editing.unsaved,
+    drafts: editing.drafts,
     sync: editing.sync,
     dispose: editing.dispose,
     share(files, editable = false) {

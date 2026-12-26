@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { DEFAULT_MEDIA, MAX_PARTICIPANTS, ROOM_CODE_LENGTH } from '../shared/constants.js';
+import { DEFAULT_MEDIA, MAX_PARTICIPANTS, ROOM_CODE_LENGTH, SERVER_STOPPING } from '../shared/constants.js';
 import { formatRoomCode, reviewSetup } from '../shared/setup.js';
 import { registerVoice } from './voice.js';
 import { registerWorkspace } from './workspace.js';
@@ -12,6 +12,7 @@ const generate = () => formatRoomCode(Array.from({ length: ROOM_CODE_LENGTH },
 
 export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
   const rooms = new Map();
+  let stopping = false;
 
   function publish(room) {
     const describe = ({ id, name }) => ({ id, name });
@@ -22,7 +23,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
       member.socket.emit('room:state', {
         phase: 'active', code: room.code, self: member.id,
         host: room.host.id, members, workspace: room.workspace,
-        editable: Boolean(room.editCount), social: true,
+        editable: Boolean(room.editCount), social: true, canRemove: member === room.host,
         requests: member === room.host ? Array.from(room.pending.values(), describe) : [],
       });
     }
@@ -59,6 +60,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
   }
 
   io.on('connection', socket => {
+    if (stopping) return socket.disconnect(true);
     // Membership and privileges belong to this connection, never to a supplied ID.
     const person = { socket, id: randomUUID(), room: null };
     registerVoice(person, publish);
@@ -104,6 +106,12 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
     socket.on('room:moderate', action => {
       const room = person.room;
       if (!room || room.host !== person) return;
+      if (action?.decision === 'remove') {
+        const member = room.members.get(action.id);
+        if (!member || member === person) return;
+        remove(room, member, 'The host removed you from this room.');
+        return publish(room);
+      }
       const target = room.pending.get(action?.id);
       if (!target) return;
       if (action.decision === 'deny') {
@@ -124,4 +132,16 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
       publish(room);
     });
   });
+
+  // Revoke every session before closing the transport. A host going offline
+  // during shutdown must not turn a restart into an ordinary host departure.
+  return function shutdown() {
+    stopping = true;
+    for (const room of rooms.values()) {
+      for (const person of [...room.members.values(), ...room.pending.values()]) {
+        close(person, SERVER_STOPPING);
+      }
+    }
+    rooms.clear();
+  };
 }

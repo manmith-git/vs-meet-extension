@@ -26,6 +26,16 @@ export function createRoomServer(options) {
       done(null, ++attempts <= (options?.connectionLimit ?? 240));
     },
   });
-  registerRooms(io, options);
-  return { http, close: () => io.close() };
+  const shutdown = registerRooms(io, options);
+  let closing;
+  return {
+    http, io,
+    close() {
+      if (!closing) {
+        shutdown();
+        closing = io.close();
+      }
+      return closing;
+    },
+  };
 }
