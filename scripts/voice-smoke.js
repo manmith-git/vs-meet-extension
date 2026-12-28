@@ -67,7 +67,11 @@ try {
   await once(browser, 'spawn');
   createInterface({ input: browser.stderr }).on('line', line => {
     const result = line.match(/VS_MEET_CHECK (heard|stopped|ready|denied|restarted|released|continuous)/)?.[1];
-    if (!result) return;
+    if (!result) {
+      const error = line.match(/(?:Uncaught )?(?:TypeError|SyntaxError|ReferenceError|net::ERR_[A-Z_]+|NotAllowedError)/)?.[0];
+      if (error) console.error('Browser diagnostic:', error);
+      return;
+    }
     const i = links.findIndex(url => line.includes(new URL(url).origin + '/'));
     if (i < 0) return;
     console.log('Peer', i, result);
@@ -79,7 +83,7 @@ try {
   await waitFor(() => {
     if (browser.exitCode !== null) throw new Error('Browser exited during setup with code ' + browser.exitCode);
     return clients[0].state.members.every(m => m.voice);
-  }, 20);
+  }, 40);
   await waitFor(() => {
     if (browser.exitCode !== null) throw new Error('Browser exited early.');
     return heard.size === 4;

@@ -1,11 +1,11 @@
 {
   "name": "vs-meet-extension",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "extensionKind": ["ui"],
   "displayName": "VS Meet",
   "icon": "extension/media/icon.png",
   "galleryBanner": { "color": "#101c35", "theme": "dark" },
-  "keywords": ["collaboration", "pair programming", "WebRTC", "video chat", "live editing"],
+  "keywords": ["collaboration", "pair programming", "WebRTC", "video chat", "live editing", "terminal sharing"],
   "homepage": "https://github.com/manmith-git/vs-meet-extension",
   "bugs": { "url": "https://github.com/manmith-git/vs-meet-extension/issues" },
   "publisher": "manmith-git",
@@ -47,13 +47,6 @@
       ]
     },
     "views": {
-      "explorer": [
-        {
-          "id": "vsMeet.files",
-          "name": "VS Meet · Shared files",
-          "when": "vsMeet.browsing"
-        }
-      ],
       "vsMeet": [
         {
           "id": "vsMeet.setup",

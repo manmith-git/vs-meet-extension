@@ -140,7 +140,7 @@
     const host = state.self === state.host;
     byId('title').textContent = 'Room code';
     byId('room-id').textContent = state.code;
-    byId('status').textContent = 'Connected to ' + state.origin;
+    byId('status').textContent = 'Connected to ' + state.serverName;
     byId('leave').textContent = host ? 'End room for everyone' : 'Leave room';
     byId('count').textContent = state.members.length;
     const available = state.workspace !== undefined;
@@ -148,15 +148,28 @@
     byId('share').hidden = !available || !host || shared;
     byId('stopShare').hidden = !host || !shared;
     byId('editShare').hidden = !host || shared || state.editable !== false;
-    byId('browse').hidden = !shared || (host && !state.editable);
+    const canBrowse = shared && (!host || state.editable);
+    byId('browse').hidden = !canBrowse || state.workspaceMode !== 'ready';
+    byId('pickFile').hidden = !canBrowse;
+    const streaming = Boolean(state.terminal);
+    byId('terminal').hidden = state.terminal === undefined || (!host && !streaming);
+    byId('shareOutput').hidden = !host || streaming || state.members.length < 2;
+    byId('stopOutput').hidden = !host || !streaming;
+    byId('watchOutput').hidden = host || !streaming;
+    byId('terminalHint').textContent = streaming
+      ? host ? 'Sharing new command output with admitted guests.' : 'Watch future output. Only the host can type.'
+      : state.members.length < 2 ? 'Admit a guest to share output.' : 'Share new output from one terminal. Guests cannot type.';
     byId('workspace-hint').textContent = !available
-      ? 'This server supports calls only. Use a Phase 6 server for files.'
+      ? 'This server supports calls only. Update the server to share files.'
       : state.editable
-        ? host ? 'Live editing · Open in Explorer to edit. Only you can save to disk.'
+        ? host ? 'Live editing · Open a shared file to edit. Only you can save to disk.'
           : 'Live editing · Everyone in the room can edit. The host saves to disk.'
       : shared
         ? host ? 'Sharing a read-only snapshot with admitted guests.' : 'Read-only snapshot from the host.'
         : host ? 'Choose and review files before sharing.' : 'Waiting for the host to share files.';
+    if (canBrowse && state.workspaceMode !== 'ready') {
+      byId('workspace-hint').textContent += ' To add a folder, prepare this window before the next room.';
+    }
     const voice = state.members.find(p => p.id === state.self)?.voice;
     byId('voice').hidden = Boolean(voice);
     byId('hangup').hidden = !voice;
@@ -236,6 +249,12 @@
     const changed = previousPhase !== phase;
     previousPhase = phase;
     setup.hidden = phase !== 'idle';
+    byId('workspaceSetup').hidden = setup.hidden || state.workspaceMode === 'ready' || Boolean(state.draftCount);
+    const empty = state.workspaceMode === 'empty';
+    byId('prepareWorkspace').textContent = empty ? 'Add a local folder…' : 'Save workspace as…';
+    byId('prepareHint').textContent = empty
+      ? 'Start with a local folder, or join now and open individual files.'
+      : 'Save this window as a workspace before connecting to see shared folders alongside your project. You can also join and open individual files.';
     byId('settings').hidden = setup.hidden;
     session.hidden = !setup.hidden;
     byId('lobby').hidden = phase !== 'active';
@@ -251,7 +270,7 @@
       ? 'Unsaved files (' + state.draftCount + ') are in memory. Review before closing this window.' : '';
     byId('retry').hidden = byId('retry-hint').hidden = !state.retry;
     byId('retry-hint').textContent = state.retry
-      ? 'As ' + state.retry.name + ' on ' + state.retry.origin + '. Calls stay off.' : '';
+      ? 'As ' + state.retry.name + ' on ' + state.retry.serverName + '. Calls stay off.' : '';
     byId('retry').textContent = state.retry?.mode === 'join' ? 'Request to rejoin' : 'Create a new room';
     if (phase === 'idle') {
       showError('form', recovery ? '' : state.notice);
@@ -264,7 +283,7 @@
       const waiting = phase === 'waiting';
       byId('title').textContent = waiting ? 'Waiting for approval' : 'Connecting…';
       byId('status').textContent = waiting ? 'Request sent for ' + state.code + '.' :
-        state.origin + ' · ' + (state.problem ? state.problem + ' Retrying (' + state.attempts + ').' :
+        state.serverName + ' · ' + (state.problem ? state.problem + ' Retrying (' + state.attempts + ').' :
           state.remote ? 'A sleeping server may take about a minute to start.' : 'Checking the local server.');
       byId('leave').textContent = 'Cancel';
     }
@@ -303,7 +322,8 @@
     }
   });
   for (const type of ['copy', 'settings', 'leave', 'voice', 'external', 'mute', 'stopCamera', 'hangup',
-    'share', 'editShare', 'stopShare', 'browse', 'retry', 'reviewDrafts']) {
+    'share', 'editShare', 'stopShare', 'browse', 'pickFile', 'prepareWorkspace',
+    'shareOutput', 'stopOutput', 'watchOutput', 'retry', 'reviewDrafts']) {
     byId(type).addEventListener('click', () => vscode.postMessage({ type }));
   }
   vscode.postMessage({ type: 'ready' });

@@ -1,16 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { previewFolder } from './snapshot.js';
 import { bindLiveEditor, liveScheme } from './liveEditor.js';
+import { workspaceMount } from './folders.js';
+import { serverLabel } from './connection.js';
 
 const scheme = 'vsmeet';
-const contextKey = 'vsMeet.browsing';
 
 // One virtual filesystem per extension host. A fresh authority prevents stale
 // editor URIs from resolving to a file in a later room.
 export function installExplorer(vscode, context, connection) {
   const denied = () => { throw vscode.FileSystemError.NoPermissions('VS Meet snapshots are read-only.'); };
   const changed = new vscode.EventEmitter();
-  const refreshed = new vscode.EventEmitter();
+  const folders = workspaceMount(vscode, context);
   const nodes = new Map();
   const live = bindLiveEditor(vscode, context);
   let current;
@@ -23,8 +24,7 @@ export function installExplorer(vscode, context, connection) {
     nodes.clear();
     current = undefined;
     changed.fire(deleted);
-    refreshed.fire();
-    void vscode.commands.executeCommand('setContext', contextKey, false);
+    folders.clear();
   }
 
   function mount(source) {
@@ -58,7 +58,6 @@ export function installExplorer(vscode, context, connection) {
       node.children.sort((a, b) => b.stat.type - a.stat.type || a.name.localeCompare(b.name));
     }
     current = { source, authority };
-    refreshed.fire();
   }
 
   function lookup(uri) {
@@ -95,20 +94,7 @@ export function installExplorer(vscode, context, connection) {
     writeFile: denied, rename: denied, delete: denied, createDirectory: denied, copy: denied,
   };
 
-  const tree = {
-    onDidChangeTreeData: refreshed.event,
-    getChildren: item => (item || nodes.get('/'))?.children || [],
-    getTreeItem(node) {
-      const folder = node.stat.type === vscode.FileType.Directory;
-      const item = new vscode.TreeItem(node.name, folder
-        ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None);
-      item.resourceUri = node.uri;
-      item.iconPath = folder ? vscode.ThemeIcon.Folder : vscode.ThemeIcon.File;
-      if (!folder) item.command = { command: 'vscode.open', title: 'Open read-only file', arguments: [node.uri] };
-      return item;
-    },
-  };
-  context.subscriptions.push(changed, refreshed,
+  context.subscriptions.push(changed,
     vscode.workspace.registerFileSystemProvider(scheme, provider, { isReadonly: true, isCaseSensitive: true }),
     vscode.workspace.registerFileSystemProvider(liveScheme, {
       ...provider,
@@ -119,16 +105,15 @@ export function installExplorer(vscode, context, connection) {
         node.stat.size = bytes.length;
         node.stat.mtime = Date.now();
       },
-    }, { isCaseSensitive: true }),
-    vscode.window.registerTreeDataProvider('vsMeet.files', tree));
+    }, { isCaseSensitive: true }));
 
   return {
-    tree,
+    get root() { return nodes.get('/')?.uri; },
     save: live.save,
     sync(state) {
       if (current && (state.phase !== 'active' || current.source.id !== state.workspace)) clear();
     },
-    async browse() {
+    async browse(pick = false) {
       const session = connection.workspace;
       if (!session || busy) return;
       busy = true;
@@ -138,10 +123,24 @@ export function installExplorer(vscode, context, connection) {
           if (connection.workspace !== session || source.id !== connection.state.workspace) return;
           mount(source);
         }
-        await vscode.commands.executeCommand('setContext', contextKey, true);
+        const active = current;
         await vscode.commands.executeCommand('setContext', 'vsMeet.editHost',
           Boolean(current?.source.editable && connection.state.host === connection.state.self));
-        if (current) await vscode.commands.executeCommand('vsMeet.files.focus');
+        if (!active || current !== active) return;
+        if (!pick && folders.attach(nodes.get('/').uri, active.source.editable)) {
+          await vscode.commands.executeCommand('workbench.view.explorer');
+          return;
+        }
+        // A single-folder or empty window cannot safely switch workspace
+        // type mid-call. Keep the session and open the file in this editor.
+        const choices = active.source.files.map(({ path }) => ({
+          label: path.replaceAll('$(', '\\$('), uri: nodes.get('/' + path).uri,
+        }));
+        const file = await vscode.window.showQuickPick(choices, {
+          title: 'Open a shared file in this window', matchOnDescription: true,
+          placeHolder: 'Choose a file from the host’s selection',
+        });
+        if (file && current === active) await vscode.commands.executeCommand('vscode.open', file.uri);
       } catch {
         vscode.window.showErrorMessage('Could not open shared files. Check the room and try again.');
       } finally { busy = false; }
@@ -180,12 +179,12 @@ export function installExplorer(vscode, context, connection) {
             detail: (editable ? 'All current and future admitted guests can edit these files in memory. ' +
               'Only you can save to disk. Unsaved changes disappear when sharing ends. ' :
               'All current and future admitted guests can read and copy the selected snapshot. ') +
-              'The server at ' + origin + ' can read requested files. Stopping cannot recall copies.',
+              serverLabel(origin) + ' can read requested files. Stopping cannot recall copies.',
           }, action);
         if (answer === action && session === connection.workspace) {
           session.share(selected.map(choice => choice.file), editable);
           if (editable) vscode.window.showInformationMessage(
-            'Open in Explorer to edit. Use VS Meet: Save Shared File to Disk to save reviewed changes.');
+            'Open the shared copy to edit. Use VS Meet: Save Shared File to Disk to save reviewed changes.');
         }
       } catch (error) {
         if (error.message === 'Unsupported live file') {

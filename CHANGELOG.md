@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 candidate · 28 December 2026
+
+- Add read-only and editable virtual folders to the current workspace. Keep single-file access available mid-call.
+- Stream future output from one host-selected terminal to read-only viewers. Changing participants stops sharing.
+- Use server names throughout the connection, retry and confirmation screens.
+- Refresh the live revision after an Explorer prefetch so an edit made before opening does not replay.
+
 ## 0.10.0 preview · 26 December 2026
 
 Phase 10 packages the desktop extension and a portable room server with runtime dependencies, MIT licensing, checksums and [installation checks](docs/distribution.md).

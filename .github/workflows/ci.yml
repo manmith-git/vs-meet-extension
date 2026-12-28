@@ -24,7 +24,7 @@ jobs:
       - run: npm run verify:release
 
   publish-preview:
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.10.0' && github.repository == 'manmith-git/vs-meet-extension'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v0.11.0' && github.repository == 'manmith-git/vs-meet-extension'
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -48,7 +48,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --latest=false \
-            --title "VS Meet 0.10.0 preview" --notes-file docs/preview-0.10.0.md \
+            --title "VS Meet 0.11.0 preview" --notes-file docs/preview-0.11.0.md \
             dist/*.vsix dist/*.zip dist/SHA256SUMS.txt
           gh release download "$GITHUB_REF_NAME" --dir "$RUNNER_TEMP/preview"
           cmp dist/SHA256SUMS.txt "$RUNNER_TEMP/preview/SHA256SUMS.txt"

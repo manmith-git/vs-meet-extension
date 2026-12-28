@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "process",
+      "label": "Prepare isolated VS Meet workspace",
+      "command": "node",
+      "args": [
+        "scripts/prepare-workspace.js"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

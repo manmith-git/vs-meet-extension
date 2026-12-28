@@ -84,6 +84,7 @@ try {
   const load = file => import(pathToFileURL(join(temp, 'client', 'extension', 'src', file)));
   const { createConnection } = await load('connection.js');
   await load('explorer.js');
+  await load('terminal.js');
   const client = () => {
     const connection = createConnection(() => {});
     clients.push(connection);
@@ -108,6 +109,14 @@ try {
   await waitFor(() => documents[3].cursors().length === 1, 'cursor');
   assert.equal(await clients[2].sendMessage('hello'), 'sent');
   await waitFor(() => clients.every(c => c.messages.length === 1), 'chat');
+  const id = (await import('node:crypto')).randomUUID();
+  const received = new Set();
+  for (const client of clients.slice(1)) client.onOutput(frame => {
+    if (frame.text === 'build passed' && frame.id === id) received.add(client.state.self);
+  });
+  assert.ok(await host.terminal('share', { id, members: host.state.members.map(m => m.id) }));
+  assert.ok(await host.terminal('output', { id, text: 'build passed' }));
+  await waitFor(() => received.size === 3, 'terminal output');
   const call = new URL(await host.openVoice({ iceServers: [] }));
   for (const path of ['/', '/call.js', '/mesh.js', '/call.css', '/socket.io/socket.io.js']) {
     const response = await fetch(call.origin + path, { signal: AbortSignal.timeout(5000) });
@@ -115,9 +124,10 @@ try {
   }
   host.moderate(clients[3].state.self, 'remove');
   await waitFor(() => clients[3].state.phase === 'idle' && !documents[3].active, 'removal');
+  await waitFor(() => host.state.terminal === null, 'terminal revocation');
   host.leave();
   await waitFor(() => clients.every(c => c.state.phase === 'idle'), 'room cleanup');
-  console.log('Passed: checksums, packaged dependencies, self-hosted server, four seats, editing, cursors, chat, call assets and revocation.');
+  console.log('Passed: checksums, packaged dependencies, self-hosted server, four seats, editing, cursors, chat, terminal output, call assets and revocation.');
 } finally {
   for (const client of clients) client.leave();
   if (processServer?.pid && processServer.exitCode === null && !processServer.signalCode) {

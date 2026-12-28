@@ -6,7 +6,7 @@ Phase 7 lets one host and up to three approved guests edit the same text in VS C
 
 1. For multiple computers, select **VS Meet · Singapore** on all clients or use the same trusted HTTPS server. For local development, run **VS Meet + local server** from the current checkout and start a [second extension window](development.md#phase-3-acceptance-checklist). Select **Local server** in both windows.
 2. Create a room, verify the guest and approve their request. The host chooses **Share for live editing…**, selects a local folder, checks the files to share and confirms **Allow live editing**. To offer read-only access instead, choose [Share folder…](workspace.md).
-3. Both host and guest choose **Open in Explorer** and open the same file under **VS Meet · Shared files**. Type in this shared editor. Changes in a regular local project tab stay separate.
+3. Both host and guest choose **Add to current workspace** in a [prepared window](workspace.md#use-the-current-workspace) and open the same file under **VS Meet · Live**. Type in this shared editor. Changes in a regular local project tab stay separate.
 4. Edit different lines, then type at the same position. All participants should see the same final text. Joining a call is optional.
 5. To test a reconnect, let the guest leave, edit as the host, then have that guest rejoin with the code. Approve the guest again and reopen the shared file in Explorer. It starts at the current host revision. Old tabs do not reconnect.
 6. Review the combined text on the host. With that shared tab active, run **VS Meet: Save Shared File to Disk** or choose the save action in the editor title. Confirm the destination. The command saves only this file. Repeating the command without changes skips the write.

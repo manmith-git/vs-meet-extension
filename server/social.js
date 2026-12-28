@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { chatText, validSelection } from '../shared/social.js';
 
-function budget(limit, period) {
+export function budget(limit, period) {
   let count = 0;
   let start = Date.now();
   return () => {

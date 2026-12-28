@@ -16,7 +16,7 @@ function exercise() {
   const get = id => document.getElementById(id);
   const emit = data => window.dispatchEvent(new MessageEvent('message', { data }));
   const room = self => emit({ type: 'state', state: {
-    phase: 'active', social: true, self, host: self, canRemove: true,
+    phase: 'active', serverName: 'VS Meet · Singapore', terminal: null, workspaceMode: 'ready', social: true, self, host: self, canRemove: true,
     members: [{ id: self, name: 'Host', color: 0 }, { id: 'two', name: 'Guest', color: 1 }],
     requests: [], workspace: null, editable: false,
   } });
@@ -26,7 +26,13 @@ function exercise() {
       throw new Error(name);
     }
   };
+  const endpoint = 'https://vs-meet-rooms.onrender.com';
+  emit({ type: 'state', state: { phase: 'connecting', serverName: 'VS Meet · Singapore',
+    origin: endpoint, remote: true, problem: 'The server returned HTTP 502.', attempts: 1 } });
+  check(!get('status').textContent.includes(endpoint) && get('status').textContent.includes('Retrying'), 'connecting');
   room('one');
+  check(!get('status').textContent.includes('http') && get('status').textContent.includes('Singapore'), 'connected');
+  check(!get('shareOutput').hidden && get('watchOutput').hidden, 'host terminal controls');
   const incoming = {
     id: 'a', name: '<b>Guest</b>', text: '<img src=x> hello', color: 2, sender: 'two', sentAt: 123,
   };
@@ -59,9 +65,10 @@ function exercise() {
   check(get('members').querySelectorAll('.remove').length === 1, 'only guests removable');
   get('members').querySelector('.remove').click();
   check(window.last.decision === 'remove' && window.last.id === 'two', 'remove guest');
-  const retry = { name: 'Host', mode: 'create', origin: 'http://localhost:3737' };
+  const retry = { name: 'Host', mode: 'create', origin: endpoint, serverName: 'VS Meet · Singapore' };
   emit({ type: 'state', state: { phase: 'idle', retry, draftCount: 1, notice: 'Connection lost' } });
   check(!get('recovery').hidden && !get('reviewDrafts').hidden, 'drafts available');
+  check(!get('retry-hint').textContent.includes(endpoint), 'recovery endpoint');
   get('reviewDrafts').click();
   check(window.last.type === 'reviewDrafts', 'review');
   emit({ type: 'state', state: { phase: 'idle', retry: { ...retry, mode: 'join' } } });

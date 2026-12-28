@@ -14,9 +14,10 @@ The first release targets desktop VS Code, one host and up to three guests. Each
 | 8 | Presence and chat | Cursors and selections track edits. Leaving clears presence. Chat stays in its room. |
 | 9 | Reliability and security | Test simultaneous joins, dropped connections, revoked access, host exit and server restarts. |
 | 10 | [Distribution](docs/distribution.md) | Verify a clean VSIX install and a self-hosted deployment from the release instructions. |
+| 11 | Current workspace and [read-only terminal sharing](docs/terminal.md) | Mount and revoke both kinds of share, stream a build, change membership and check the clean VSIX install. |
 
 ## Scope
 
-Use JavaScript throughout and plain HTML and CSS for the meeting interface. Keep rooms temporary. Shared terminals, remote execution, port forwarding, recordings and persistent accounts are outside the first release.
+Use JavaScript throughout and plain HTML and CSS for the meeting interface. Keep rooms temporary. Guest command input, remote execution, port forwarding, recordings and persistent accounts are outside the first release.
 
 [Read the architecture](docs/architecture.md) · [Contribute](CONTRIBUTING.md)

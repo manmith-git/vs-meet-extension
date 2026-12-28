@@ -30,10 +30,10 @@
       "type": "extensionHost",
       "request": "launch",
       "args": [
-        "--extensionDevelopmentPath=${workspaceFolder}/.vscode-test/release/extensions/manmith-git.vs-meet-extension-0.10.0",
+        "--extensionDevelopmentPath=${workspaceFolder}/.vscode-test/release-0.11.0/extensions/manmith-git.vs-meet-extension-0.11.0",
         "--extensionTestsPath=${workspaceFolder}/tests/installed/run.cjs",
-        "--extensions-dir=${workspaceFolder}/.vscode-test/release/extensions",
-        "--user-data-dir=${workspaceFolder}/.vscode-test/release/user",
+        "--extensions-dir=${workspaceFolder}/.vscode-test/release-0.11.0/extensions",
+        "--user-data-dir=${workspaceFolder}/.vscode-test/release-0.11.0/user",
         "--new-window",
         "--skip-welcome",
         "--skip-release-notes",
@@ -42,6 +42,7 @@
     },
     {
       "name": "Test VS Meet workspace",
+      "preLaunchTask": "Prepare isolated VS Meet workspace",
       "presentation": { "order": 4 },
       "type": "extensionHost",
       "request": "launch",
@@ -50,6 +51,7 @@
         "--extensionTestsPath=${workspaceFolder}/tests/editor/run.cjs",
         "--new-window",
         "--user-data-dir=${workspaceFolder}/.vscode-test/workspace-smoke",
+        "${workspaceFolder}/.vscode-test/sandbox.code-workspace",
         "--disable-extensions",
         "--skip-welcome",
         "--skip-release-notes"

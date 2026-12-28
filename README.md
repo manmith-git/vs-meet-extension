@@ -4,13 +4,17 @@
 
 Invite a teammate to review a bug. Share a room code, approve their request and choose the files they can read. They open the code in their own editor while you talk through the problem.
 
-## Install the 0.10.0 preview
+## Get started
 
-1. Download the VSIX from the [0.10.0 preview](https://github.com/manmith-git/vs-meet-extension/releases/tag/v0.10.0). In desktop VS Code, run **Extensions: Install from VSIX…** and choose `vs-meet-extension-0.10.0.vsix`.
-2. Run **VS Meet: Open Room Setup**. Everyone chooses **VS Meet · Singapore** under **Room server**. This option requires no local server. The free service may take about a minute to wake up.
-3. Create a room, share its code privately and admit your teammates. Try **Room chat** or **Share for live editing…**. Choose **Join call** for audio and video.
+This checkout is the **0.11.0 preview candidate**. For all features, install the [matching VSIX and room server](docs/distribution.md). The [published 0.10.0 preview](https://github.com/manmith-git/vs-meet-extension/releases/tag/v0.10.0) uses the previous Explorer view and lacks terminal sharing.
 
-Use test files and trusted teammates. The hosted server can read chat, shared text and edits. For a server you control, follow the [installation and distribution guide](docs/distribution.md).
+1. In desktop VS Code, choose **Extensions: Install from VSIX…** and select the extension package. Open **VS Meet: Open Room Setup**.
+2. To see shared folders alongside your project, choose **Save workspace as…** before connecting if prompted. No files are shared by this step.
+3. Choose the same server on each computer. Create a room, share its code privately, then admit each guest. Use **Join call** for audio and video.
+4. Select **Share for live editing…**, choose safe files and confirm. Each participant can now select **Add to current workspace**. The new folder appears in the normal Explorer. **Open a shared file…** also works without workspace setup.
+5. To show a test run, select **Share terminal output…** and choose one integrated terminal. Guests can follow new output in a read-only terminal.
+
+Use disposable files and trusted teammates. The server can read chat, shared text, edits and shared terminal output. See [terminal sharing](docs/terminal.md) for privacy and compatibility.
 
 ## Collaborate
 
@@ -50,7 +54,7 @@ The tests run temporary Socket.IO servers on loopback. They verify approval, the
 4. Select **Admit** or **Deny**. A guest can leave at any time. Ending the room or disconnecting the host invalidates the code.
 5. Choose **Join call** in each sidebar. Select **Unmute** in the call tab to speak or **Start video** to share your camera. If sound is blocked, select **Enable sound**. See the [call guide](meeting/README.md) for browser fallback and privacy details.
 
-**To meet across computers**, choose **VS Meet · Singapore** under **Room server** on every machine before creating or joining a room. The [hosted preview](https://vs-meet-rooms.onrender.com/health) runs on Render Free. A sleeping instance can take about a minute to start. Use test names and trusted teammates. Direct media can reveal network addresses to peers.
+**To meet across computers**, choose **VS Meet · Singapore** under **Room server** on every machine before creating or joining a room. Terminal controls appear only with the updated server. The [hosted preview](https://vs-meet-rooms.onrender.com/health) runs on Render Free. A sleeping instance can take about a minute to start. Use test names and trusted teammates. Direct media can reveal network addresses to peers.
 
 The default **Local server** keeps signaling on this computer. For self-hosting, set **Room server settings** on each client. See the [server guide](server/README.md).
 
@@ -58,9 +62,9 @@ The default **Local server** keeps signaling on this computer. For self-hosting,
 
 Use the matching server for guest removal, file sharing, live cursors and chat.
 
-For live editing choose **Share for live editing…** and select text files up to 16 KiB each. Everyone opens the shared copy from **VS Meet · Shared files** in Explorer. The host uses **VS Meet: Save Shared File to Disk** to persist a reviewed revision. Ctrl+S updates the virtual buffer only.
+For live editing choose **Share for live editing…** and select text files up to 16 KiB each. Everyone opens the shared copy from **VS Meet · Live** in Explorer. The host uses **VS Meet: Save Shared File to Disk** to persist a reviewed revision. Ctrl+S updates the virtual buffer only.
 
-Use **VS Meet + local server** with **Local server** selected on both clients. In the host sidebar choose **Share folder…**, review and select safe files, then confirm **Share snapshot**. Guests choose **Open in Explorer**. Select **Stop sharing** to revoke future access. The relay can read requested files and guests can keep copies. See the [workspace guide](docs/workspace.md) for exclusions and limits.
+Use **VS Meet + local server** with **Local server** selected on both clients. In the host sidebar choose **Share folder…**, review and select safe files, then confirm **Share snapshot**. Guests choose **Add to current workspace** or **Open a shared file…**. Select **Stop sharing** to revoke future access. The relay can read requested files and guests can keep copies. See the [workspace guide](docs/workspace.md) for exclusions and limits.
 
 ## Get involved
 

@@ -16,14 +16,14 @@ exports.run = async function run() {
   try {
     const ext = vscode.extensions.getExtension(id);
     assert.ok(ext, 'Install the VSIX in the isolated extensions folder first.');
-    const expected = path.resolve(__dirname, '../../.vscode-test/release/extensions', id + '-' + pkg.version);
+    const expected = path.resolve(__dirname, '../../.vscode-test/release-' + pkg.version + '/extensions', id + '-' + pkg.version);
     assert.equal(path.relative(expected, ext.extensionPath), '');
     assert.equal(ext.packageJSON.version, pkg.version);
     assert.notEqual(ext.extensionPath, path.resolve(__dirname, '../..'));
     await ext.activate();
     assert.ok(ext.isActive);
     const commands = await vscode.commands.getCommands();
-    assert.ok(commands.includes('vsMeet.open') && commands.includes('vsMeet.saveShared'));
+    assert.ok(commands.includes('vsMeet.open') && commands.includes('vsMeet.saveShared') && commands.includes('vsMeet.stopOutput'));
     await vscode.commands.executeCommand('vsMeet.open');
     const root = path.dirname(path.dirname(ext.extensionPath));
     const load = file => import(pathToFileURL(file).href);

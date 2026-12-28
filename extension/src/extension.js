@@ -3,20 +3,29 @@ import { randomBytes } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { MAX_PARTICIPANTS, DEFAULT_MEDIA } from '../../shared/constants.js';
 import { reviewSetup, formatRoomCode } from '../../shared/setup.js';
+import { workspaceMode } from './folders.js';
+import { installTerminal } from './terminal.js';
 import { installExplorer } from './explorer.js';
 import { reviewDrafts, readyToEnter } from './recovery.js';
 import { CHAT_HISTORY, CHAT_LIMIT } from '../../shared/social.js';
-import { createConnection, roomServer, LOCAL_SERVER, HOSTED_SERVER } from './connection.js';
+import { createConnection, sidebarState, roomServer, LOCAL_SERVER, HOSTED_SERVER } from './connection.js';
 
 const viewId = 'vsMeet.setup';
 
 export function activate(context) {
   const media = vscode.Uri.joinPath(context.extensionUri, 'extension', 'media');
   let sidebar;
-  const sendState = state => sidebar?.webview.postMessage({ type: 'state', state });
+  const sendState = state => sidebar?.webview.postMessage({
+    type: 'state', state: { ...sidebarState(state), workspaceMode: workspaceMode(vscode.workspace) },
+  });
   let openOnAdmission = false;
   const connection = createConnection(state => {
     explorer.sync(state);
+    terminal.sync(state);
+    if (state.terminal && state.self === state.host) {
+      indicator.text = '$(debug-stop) Stop sharing terminal output';
+      indicator.show();
+    } else indicator.hide();
     sendState(state);
     if (state.draftCount && !sidebar?.visible) {
       void vscode.window.showWarningMessage(
@@ -34,6 +43,12 @@ export function activate(context) {
   }, (message, self) => sidebar?.webview.postMessage({ type: 'chat', self, messages: [message] }));
 
   const explorer = installExplorer(vscode, context, connection);
+  const terminal = installTerminal(vscode, context, connection);
+  const indicator = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
+  indicator.command = 'vsMeet.stopOutput';
+  indicator.backgroundColor = new vscode.ThemeColor('statusBarItem.warningBackground');
+  indicator.tooltip = 'Stop sharing terminal output with this room';
+  context.subscriptions.push(indicator, vscode.commands.registerCommand('vsMeet.stopOutput', terminal.stop));
 
   async function launchVoice(external) {
     try {
@@ -112,7 +127,20 @@ export function activate(context) {
             }
             return session.stop();
           }
+          case 'prepareWorkspace':
+            if (connection.state.phase !== 'idle' || connection.state.draftCount) return;
+            if (workspaceMode(vscode.workspace) === 'empty') {
+              return vscode.commands.executeCommand('workbench.action.addRootFolder');
+            }
+            if (workspaceMode(vscode.workspace) === 'single') {
+              return vscode.commands.executeCommand('workbench.action.saveWorkspaceAs');
+            }
+            return;
           case 'browse': return explorer.browse();
+          case 'pickFile': return explorer.browse(true);
+          case 'shareOutput': return terminal.share();
+          case 'stopOutput': return terminal.stop();
+          case 'watchOutput': return terminal.watch();
           case 'external': return launchVoice(true);
           case 'mute': return connection.muteVoice();
           case 'stopCamera': return connection.stopCamera();
@@ -181,6 +209,7 @@ export function activate(context) {
   context.subscriptions.push(
     vscode.commands.registerCommand('vsMeet.saveShared', () => explorer.save()),
     { dispose() { sidebar = undefined; connection.leave(); } },
+    vscode.workspace.onDidChangeWorkspaceFolders(() => sendState(connection.state)),
     vscode.workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration('vsMeet.serverUrl')) sync();
     }),

@@ -71,13 +71,17 @@ flowchart TD
 
 ### Files and live edits
 
-The host selects one folder and confirms a subset of the preview. The guest extension uses an Explorer tree and a read-only [FileSystemProvider](https://code.visualstudio.com/api/extension-guides/virtual-workspaces). The guest requests the catalog when opening Explorer and fetches 12 KiB chunks as files open. The host answers from the approved snapshot in memory. The relay checks the guest and snapshot both before forwarding and before replying. See [workspace sharing](workspace.md).
+The host selects one folder and confirms a subset of the preview. The guest extension uses a native workspace folder and a read-only [FileSystemProvider](https://code.visualstudio.com/api/extension-guides/virtual-workspaces). The guest requests the catalog when opening Explorer and fetches 12 KiB chunks as files open. The host answers from the approved snapshot in memory. The relay checks the guest and snapshot both before forwarding and before replying. See [workspace sharing](workspace.md).
 
-The host must check each request against the selected root, exclusions and permissions, including resolved symlink targets. Start with read-only access. Exclude secrets, Git internals, dependency folders and paths listed in `.vsmeetignore`. Do not grant terminal access.
+The host must check each request against the selected root, exclusions and permissions, including resolved symlink targets. Start with read-only access. Exclude secrets, Git internals, dependency folders and paths listed in `.vsmeetignore`. File sharing never grants command execution.
 
 For [live editing](editing.md), the host maintains text and a revision number per selected file. A guest opens a fresh copy from the host, then sends one pending operation at a time. Each operation retains, inserts or deletes UTF-16 units. The host transforms older operations over its latest 96 accepted changes, validates the result and orders concurrent insertions by acceptance. An expired base revision is rejected. Peers rebase queued changes against incoming revisions. The sender treats its own accepted change as an acknowledgement.
 
 The editable virtual provider uses a separate URI scheme. The original path and disk identity stay in the host's preview. A save command requires local confirmation, checks the selected revision and original file contents, and reports success after the write completes. Closing the room discards live documents. A returning guest needs fresh admission and receives the current text.
+
+### Terminal output
+
+The host selects a specific terminal and confirms the current participants. VS Code shell integration exposes new command output. The client removes control characters and sends acknowledged frames. The relay validates the sender, audience at start, stream ID, text and rate. It forwards frames only to admitted guests without storing history. A membership change clears the stream. The viewer is a transient pseudoterminal without an input handler. See [terminal sharing](terminal.md).
 
 ### Presence and chat
 
@@ -93,4 +97,4 @@ A host disconnect or server restart ends the room. If the host extension survive
 
 ### Privacy boundary
 
-The relay can read shared files, edits, cursor positions and chat messages. Ending a room stops future access but cannot recall copies already received by a guest. See the [security policy](../SECURITY.md).
+The relay can read shared files, edits, cursor positions, chat messages and shared terminal output. Ending a room stops future access but cannot recall copies already received by a guest. See the [security policy](../SECURITY.md).

@@ -60,7 +60,8 @@ button:disabled { opacity: .55; cursor: default; }
 .workspace { background: var(--tint); border-radius: 6px; padding: 10px; }
 .workspace h3 { margin: 0; }
 .workspace button { margin-top: 10px; border-color: var(--edge); color: var(--accent); }
-.workspace #stopShare { color: var(--vscode-errorForeground); }
+#workspaceSetup, #terminal { margin-top: 12px; }
+.workspace #stopShare, .workspace #stopOutput { color: var(--vscode-errorForeground); }
 #recovery {
   border-left: 3px solid var(--accent); background: var(--tint); padding: 10px;
   margin-bottom: 16px; overflow-wrap: anywhere;

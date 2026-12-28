@@ -28,6 +28,11 @@
         <button type="button" id="create" aria-pressed="true">Create Room</button>
         <button type="button" id="join" aria-pressed="false">Join Room</button>
       </div>
+      <div id="workspaceSetup" class="workspace" hidden>
+        <h3>Use this window for shared folders</h3>
+        <p id="prepareHint" class="hint"></p>
+        <button id="prepareWorkspace" type="button"></button>
+      </div>
       <label for="name">Display name</label>
       <input id="name" type="text" autocomplete="off" maxlength="40" placeholder="Your name"
         required aria-describedby="name-error">
@@ -94,7 +99,15 @@
           <button id="share" type="button" hidden>Share folder…</button>
           <button id="stopShare" type="button" hidden>Stop sharing</button>
           <button id="editShare" type="button" hidden>Share for live editing…</button>
-          <button id="browse" type="button" hidden>Open in Explorer</button>
+          <button id="browse" type="button" hidden>Add to current workspace</button>
+          <button id="pickFile" type="button" hidden>Open a shared file…</button>
+        </section>
+        <section class="workspace" id="terminal" hidden aria-labelledby="terminal-title">
+          <h3 id="terminal-title">Terminal output</h3>
+          <p class="hint" id="terminalHint" role="status"></p>
+          <button id="shareOutput" type="button" hidden>Share terminal output…</button>
+          <button id="stopOutput" type="button" hidden>Stop sharing output</button>
+          <button id="watchOutput" type="button" hidden>View read-only terminal</button>
         </section>
         <button id="voice" class="primary" type="button">Join call</button>
         <button id="mute" class="primary" type="button" hidden>Mute microphone</button>

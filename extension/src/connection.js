@@ -54,6 +54,16 @@ function transportsFor(origin) {
   return ['polling', 'websocket'];
 }
 
+export function serverLabel(origin) {
+  if (origin === HOSTED_SERVER) return 'VS Meet · Singapore';
+  return origin === LOCAL_SERVER ? 'Local server' : 'Custom server';
+}
+
+export function sidebarState({ origin, retry, ...state }) {
+  return { ...state, serverName: serverLabel(origin),
+    retry: retry && { mode: retry.mode, name: retry.name, serverName: serverLabel(retry.origin) } };
+}
+
 // The webview can select only a named server, never supply its own URL.
 export function roomServer(choice, configured) {
   if (choice === 'hosted') return HOSTED_SERVER;
@@ -91,6 +101,7 @@ export function connectionProblem(error) {
 // The extension host owns the connection even when the sidebar is hidden.
 export function createConnection(update, onMessage = () => {}) {
   const messages = [];
+  const outputListeners = new Set();
   let socket;
   let state = { phase: 'idle' };
   let deadline;
@@ -166,6 +177,11 @@ export function createConnection(update, onMessage = () => {}) {
     });
     socket = client;
     workspace = workspaceSession(client, () => socket === client ? state : { phase: 'idle' });
+    client.on('terminal:output', frame => {
+      if (socket !== client || state.phase !== 'active' || !state.terminal ||
+          state.terminal !== frame?.id || state.self === state.host) return;
+      for (const listener of outputListeners) listener(frame);
+    });
     client.on('chat:message', message => {
       if (socket !== client || !state.social || !chatText(message?.text) ||
           !state.members.some(member => member.id === message.sender)) return;
@@ -174,7 +190,7 @@ export function createConnection(update, onMessage = () => {}) {
       onMessage(message, state.self);
     });
     // Allow a sleeping free instance to start. Never replay a room creation.
-    const failed = () => leave('Cannot reach ' + origin + '. ' +
+    const failed = () => leave('Cannot reach ' + serverLabel(origin) + '. ' +
       (problem || 'No response from the room server.') +
       (remote ? ' Check your network or server selection.' : ' Start VS Meet + local server or select VS Meet · Singapore.'), retrying);
     deadline = setTimeout(failed, remote ? 90_000 : 12_000);
@@ -231,6 +247,19 @@ export function createConnection(update, onMessage = () => {}) {
     stopCamera() { bridge?.stopCamera(); },
     get state() { return state; },
     get messages() { return messages.slice(); },
+    onOutput(listener) {
+      outputListeners.add(listener);
+      return { dispose: () => outputListeners.delete(listener) };
+    },
+    async terminal(event, data) {
+      if (!socket?.connected || state.phase !== 'active' || state.self !== state.host ||
+          state.terminal === undefined || !['share', 'output'].includes(event)) return false;
+      const client = socket;
+      try {
+        const ok = await client.timeout(5000).emitWithAck('terminal:' + event, data);
+        return socket === client && ok === true;
+      } catch { return false; }
+    },
     async sendMessage(value) {
       if (!socket || !state.social || state.phase !== 'active') return 'denied';
       const text = chatText(value);

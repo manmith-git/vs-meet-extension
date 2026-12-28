@@ -1,3 +1,4 @@
+import { registerTerminal } from './terminal.js';
 import { randomInt, randomUUID } from 'node:crypto';
 import { DEFAULT_MEDIA, MAX_PARTICIPANTS, ROOM_CODE_LENGTH, SERVER_STOPPING } from '../shared/constants.js';
 import { formatRoomCode, reviewSetup } from '../shared/setup.js';
@@ -22,7 +23,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
     for (const member of room.members.values()) {
       member.socket.emit('room:state', {
         phase: 'active', code: room.code, self: member.id,
-        host: room.host.id, members, workspace: room.workspace,
+        host: room.host.id, members, workspace: room.workspace, terminal: room.terminal,
         editable: Boolean(room.editCount), social: true, canRemove: member === room.host,
         requests: member === room.host ? Array.from(room.pending.values(), describe) : [],
       });
@@ -41,7 +42,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
   function remove(room, person, reason) {
     clearPresence(person);
     room.pending.delete(person.id);
-    room.members.delete(person.id);
+    if (room.members.delete(person.id)) room.terminal = null;
     close(person, reason);
   }
 
@@ -66,6 +67,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
     registerVoice(person, publish);
     registerWorkspace(person, publish);
     registerSocial(person);
+    registerTerminal(person, publish);
     person.timer = setTimeout(() => close(person, 'Setup timed out.'), 15_000);
     socket.on('disconnect', () => {
       clearTimeout(person.timer);
@@ -82,7 +84,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
         let code;
         do { code = generate(); } while (rooms.has(code));
         const room = {
-          code, host: person, members: new Map([[person.id, person]]), pending: new Map(), workspace: null,
+          code, host: person, members: new Map([[person.id, person]]), pending: new Map(), workspace: null, terminal: null,
         };
         rooms.set(code, room);
         person.room = room;
@@ -124,6 +126,7 @@ export function registerRooms(io, { requestTimeout = 60_000 } = {}) {
         const used = new Set([...room.members.values()].map(member => member.color));
         target.color = 1;
         while (used.has(target.color)) target.color++;
+        room.terminal = null;
         room.members.set(target.id, target);
         if (room.members.size === MAX_PARTICIPANTS) {
           for (const other of room.pending.values()) remove(room, other, full);

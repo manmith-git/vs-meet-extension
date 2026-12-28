@@ -36,7 +36,7 @@ function runtime(directory) {
 }
 
 const common = files(['LICENSE', 'shared/constants.js', 'shared/edit.js', 'shared/setup.js',
-  'shared/social.js', 'shared/workspace.js']);
+  'shared/social.js', 'shared/terminal.js', 'shared/workspace.js']);
 for (const [path, entry] of Object.entries(lock.packages)) {
   if (!path || entry.dev) continue;
   if (!/^node_modules\/(?:[@a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+$/.test(path) ||
@@ -53,14 +53,14 @@ for (const [path, entry] of Object.entries(lock.packages)) {
 }
 
 const client = files([
-  'README.md', 'CHANGELOG.md', 'SECURITY.md', 'extension/media/icon.png', 'extension/media/meet.svg',
+  'README.md', 'SUPPORT.md', 'CHANGELOG.md', 'SECURITY.md', 'extension/media/icon.png', 'extension/media/meet.svg',
   'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'ROADMAP.md', 'meeting/README.md', 'extension/README.md',
   'extension/media/sidebar.css', 'extension/media/sidebar.js', 'extension/media/sidebar.html',
   'meeting/index.html', 'meeting/call.js', 'meeting/call.css', 'meeting/mesh.js',
-  ...['connection', 'cursors', 'editing', 'explorer', 'extension', 'liveEditor',
+  ...['connection', 'cursors', 'editing', 'explorer', 'extension', 'folders', 'terminal', 'liveEditor',
     'presence', 'recovery', 'snapshot', 'voice', 'workspace'].map(module => 'extension/src/' + module + '.js'),
   ...['architecture', 'development', 'editing', 'presence', 'reliability', 'workspace',
-    'distribution', 'portable-server'].map(doc => 'docs/' + doc + '.md'),
+    'distribution', 'portable-server', 'terminal'].map(doc => 'docs/' + doc + '.md'),
 ]);
 const { scripts, devDependencies, ...installed } = pkg;
 const payload = { ...client, ...common, 'package.json': json(installed) };
@@ -142,7 +142,7 @@ build(name + '-' + version + '.vsix', {
 const portable = {
   ...common,
   ...files(['server/index.js', 'server/server.js', 'server/rooms.js', 'server/social.js',
-    'server/voice.js', 'server/workspace.js', 'SECURITY.md']),
+    'server/terminal.js', 'server/voice.js', 'server/workspace.js', 'SECURITY.md']),
   'README.md': read('docs/portable-server.md'),
   'package.json': json({ name: 'vs-meet-server', version, private: true, type: 'module',
     license, homepage, engines: { node: pkg.engines.node }, scripts: { start: scripts.start },

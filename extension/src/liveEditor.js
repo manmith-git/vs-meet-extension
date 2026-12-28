@@ -126,6 +126,11 @@ export function bindLiveEditor(vscode, context) {
     },
     read(uri, doc) {
       if (doc.failed) throw vscode.FileSystemError.Unavailable(uri);
+      // Explorer and language tools may prefetch a file before a text editor
+      // opens. A subsequent read must start from the current revision, not
+      // replay operations that are already in the returned bytes.
+      const previous = find(uri);
+      if (previous && !previous.editor) detach(uri);
       if (!find(uri)) {
         const binding = { doc, initial: doc.text, incoming: [] };
         const unwatch = doc.onPresence(cursors.schedule);
