@@ -1,6 +1,7 @@
 {
   "name": "vs-meet-extension",
   "version": "0.11.0",
+  "preview": true,
   "extensionKind": ["ui"],
   "displayName": "VS Meet",
   "icon": "extension/media/icon.png",
@@ -83,6 +84,7 @@
     "test": "node --test",
     "check": "npm test",
     "package": "node scripts/package.js",
+    "package:marketplace": "node scripts/package.js --marketplace",
     "verify:release": "node scripts/verify-release.js",
     "start": "node server/index.js"
   },

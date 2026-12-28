@@ -1,10 +1,13 @@
-// Offline VSIX and portable server builds. Only the explicitly named project
+// Local and Marketplace VSIX builds. Only the explicitly named project
 // files and production packages from the lockfile enter these archives.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, writeFileSync, lstatSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { mkdirSync, mkdtempSync, rmSync, readFileSync, readdirSync, writeFileSync, lstatSync } from 'node:fs';
+import { dirname, join, posix } from 'node:path';
+import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
 import { zipSync } from 'fflate';
 
+const marketplace = process.argv.includes('--marketplace');
 const pkg = JSON.parse(readFileSync('package.json'));
 const lock = JSON.parse(readFileSync('package-lock.json'));
 const json = value => Buffer.from(JSON.stringify(value, null, 2) + '\n');
@@ -126,13 +129,36 @@ const manifest = `<?xml version="1.0" encoding="utf-8"?>
 const output = 'dist';
 mkdirSync(output, { recursive: true });
 const sums = [];
+function marketplaceBuild(filename) {
+  // Run vsce outside the checkout against the same allowlist as the offline
+  // build. npm resolves production modules from the staged node_modules.
+  const stage = mkdtempSync(join(tmpdir(), 'vsmeet-vsce-'));
+  try {
+    for (const [file, bytes] of Object.entries(payload)) {
+      const path = join(stage, file);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, bytes, { flag: 'wx' });
+    }
+    writeFileSync(join(stage, '.vscodeignore'), '# Only reviewed files are staged.\n');
+    const out = join(stage, filename);
+    execFileSync(process.execPath, [process.env.npm_execpath, 'exec', '--yes',
+      '--package=@vscode/vsce@4.1.1', '--', 'vsce', 'package', '--pre-release',
+      '--githubBranch', 'v' + version, '--out', out],
+    { cwd: stage, stdio: 'inherit' });
+    return read(out);
+  } finally {
+    rmSync(stage, { recursive: true, force: true, maxRetries: 4 });
+  }
+}
+
 function build(filename, entries) {
   // Stable ordering and timestamp make repeated builds comparable on one machine.
   const sorted = Object.fromEntries(Object.keys(entries).sort().map(key => [key, entries[key]]));
-  const bytes = zipSync(sorted, { level: 6, mtime: new Date(2000, 0, 1) });
+  const bytes = marketplace && filename.endsWith('.vsix') ? marketplaceBuild(filename)
+    : zipSync(sorted, { level: 6, mtime: new Date(2000, 0, 1) });
   writeFileSync(join(output, filename), bytes);
   sums.push(createHash('sha256').update(bytes).digest('hex') + '  ' + filename);
-  console.log(filename, Object.keys(entries).length, 'files,', bytes.length, 'bytes');
+  console.log(filename, bytes.length, 'bytes');
 }
 build(name + '-' + version + '.vsix', {
   '[Content_Types].xml': Buffer.from(contentTypes),

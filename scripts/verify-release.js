@@ -30,6 +30,17 @@ async function extract(name, directory, prefix) {
   if (prefix) {
     assert.equal(manifest.name, pkg.name);
     assert.equal(manifest.publisher, pkg.publisher);
+    assert.equal(manifest.preview, true);
+    if (process.argv.includes('--marketplace')) {
+      const xml = strFromU8(archive['extension.vsixmanifest']);
+      assert.match(xml, /Id="Microsoft\.VisualStudio\.Code\.PreRelease" Value="true"/);
+      assert.ok(archive['extension/LICENSE.txt'] || archive['extension/LICENSE']);
+      for (const file of ['README.md', 'CHANGELOG.md', 'SUPPORT.md', 'SECURITY.md']) {
+        assert.ok(archive['extension/' + file]?.length, 'Missing ' + file);
+      }
+      assert.ok(read('README.md').includes(pkg.homepage + '/blob/v' + pkg.version + '/docs/'));
+      console.log('Verified Marketplace pre-release marker, listing, license and versioned links.');
+    }
     assert.ok(archive[prefix + manifest.icon] && archive[prefix + manifest.main.slice(2)]);
     assert.ok(archive['[Content_Types].xml']);
     assert.ok(strFromU8(archive['extension.vsixmanifest']).includes('Version="' + pkg.version + '"'));

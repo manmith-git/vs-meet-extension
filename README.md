@@ -1,20 +1,28 @@
 # VS Meet
 
-**A shared coding session for one host and up to three guests in VS Code.**
+**Pair program, talk and run a code review with up to four people in desktop VS Code.**
 
-Invite a teammate to review a bug. Share a room code, approve their request and choose the files they can read. They open the code in their own editor while you talk through the problem.
+Create a room and invite up to three guests with a private code. Work in the same files with live cursors, follow a build in a read-only terminal and join a WebRTC call without leaving the project.
 
-## Get started
+## Start a session
 
-This checkout is the **0.11.0 preview candidate**. For all features, install the [matching VSIX and room server](docs/distribution.md). The [published 0.10.0 preview](https://github.com/manmith-git/vs-meet-extension/releases/tag/v0.10.0) uses the previous Explorer view and lacks terminal sharing.
+1. Install VS Meet in **desktop VS Code 1.100 or later**. For manual installation, download the [0.11.0 preview](https://github.com/manmith-git/vs-meet-extension/releases/tag/v0.11.0) and use **Extensions: Install from VSIX…**.
+2. Run **VS Meet: Open Room Setup**. For shared folders, open a local project and choose **Save workspace as…** if prompted. You can also open individual shared files without preparing a workspace.
+3. Select **VS Meet · Singapore** on every computer. No server installation is needed. Allow up to 90 seconds for the free service to wake up. **Local server** is for a server running on your computer.
+4. Enter a display name, create a room and share the code privately. Guests choose **Join Room**. Verify each name before selecting **Admit**.
+5. Select **Join call** for voice or video. The microphone and camera start off. Use the browser option if the call tab cannot access your devices.
 
-1. In desktop VS Code, choose **Extensions: Install from VSIX…** and select the extension package. Open **VS Meet: Open Room Setup**.
-2. To see shared folders alongside your project, choose **Save workspace as…** before connecting if prompted. No files are shared by this step.
-3. Choose the same server on each computer. Create a room, share its code privately, then admit each guest. Use **Join call** for audio and video.
-4. Select **Share for live editing…**, choose safe files and confirm. Each participant can now select **Add to current workspace**. The new folder appears in the normal Explorer. **Open a shared file…** also works without workspace setup.
-5. To show a test run, select **Share terminal output…** and choose one integrated terminal. Guests can follow new output in a read-only terminal.
+## Work together
 
-Use disposable files and trusted teammates. The server can read chat, shared text, edits and shared terminal output. See [terminal sharing](docs/terminal.md) for privacy and compatibility.
+- **Share folder…** lets the host pick a read-only snapshot. **Share for live editing…** allows guests to edit selected text files up to 16 KiB each.
+- **Add to current workspace** shows the shared folder alongside your project in Explorer. Only the host can write a reviewed revision to disk with **VS Meet: Save Shared File to Disk**.
+- **Share terminal output…** streams new output from one shell with VS Code shell integration. Guests choose **View read-only terminal**. Membership changes stop the stream.
+
+## Privacy and limits
+
+Use trusted teammates and disposable projects. The room server can read chat, shared files, edits and terminal output. Guests can keep copies. Avoid credentials and personal data. Direct calls can expose network addresses to peers. Restrictive networks may need a TURN relay. Ending a room or restarting the server expires its code. Save changes before leaving.
+
+[Self-hosting and installation](docs/distribution.md) · [Terminal privacy](docs/terminal.md) · [Support](SUPPORT.md) · [Report a security issue](SECURITY.md)
 
 ## Collaborate
 
@@ -58,18 +66,10 @@ The tests run temporary Socket.IO servers on loopback. They verify approval, the
 
 The default **Local server** keeps signaling on this computer. For self-hosting, set **Room server settings** on each client. See the [server guide](server/README.md).
 
-## Share files
-
-Use the matching server for guest removal, file sharing, live cursors and chat.
-
-For live editing choose **Share for live editing…** and select text files up to 16 KiB each. Everyone opens the shared copy from **VS Meet · Live** in Explorer. The host uses **VS Meet: Save Shared File to Disk** to persist a reviewed revision. Ctrl+S updates the virtual buffer only.
-
-Use **VS Meet + local server** with **Local server** selected on both clients. In the host sidebar choose **Share folder…**, review and select safe files, then confirm **Share snapshot**. Guests choose **Add to current workspace** or **Open a shared file…**. Select **Stop sharing** to revoke future access. The relay can read requested files and guests can keep copies. See the [workspace guide](docs/workspace.md) for exclusions and limits.
-
 ## Get involved
 
 The [roadmap](ROADMAP.md) covers reliability, security and distribution. See the [development guide](docs/development.md) for the project layout and acceptance checks.
 
 Read the [community guidelines](CODE_OF_CONDUCT.md) before contributing. Use the [security policy](SECURITY.md) to report a vulnerability privately.
 
-[MIT License](LICENSE) · [Changelog](CHANGELOG.md)
+[MIT License](https://github.com/manmith-git/vs-meet-extension/blob/v0.11.0/LICENSE) · [Changelog](CHANGELOG.md)

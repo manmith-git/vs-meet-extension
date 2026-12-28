@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.11.0 candidate · 28 December 2026
+## 0.11.0 preview · 28 December 2026
 
 - Add read-only and editable virtual folders to the current workspace. Keep single-file access available mid-call.
 - Stream future output from one host-selected terminal to read-only viewers. Changing participants stops sharing.

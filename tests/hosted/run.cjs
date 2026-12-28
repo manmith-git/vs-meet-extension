@@ -64,6 +64,16 @@ exports.run = async function run() {
     await until(() => docs.every(doc => !doc.pending && doc.text === 'shared text'), 15000);
     docs[2].select(0, 6);
     await until(() => docs[3].cursors().some(cursor => cursor.active === 6), 12000);
+    progress('Checking read-only terminal output for all three guests');
+    assert.equal(host.state.terminal, null, 'Server needs the 0.11 terminal protocol');
+    const id = require('node:crypto').randomUUID();
+    const readers = new Set();
+    for (const c of clients.slice(1)) c.onOutput(frame => {
+      if (frame.id === id && frame.text === 'preview check') readers.add(c.state.self);
+    });
+    assert.ok(await host.terminal('share', { id, members: host.state.members.map(m => m.id) }));
+    assert.ok(await host.terminal('output', { id, text: 'preview check' }));
+    await until(() => readers.size === 3, 12000);
     progress('Checking call signaling without camera or microphone access');
     for (const c of [host, clients[3]]) {
       const url = new URL(await c.openVoice({ iceServers: [] }));
@@ -79,9 +89,11 @@ exports.run = async function run() {
     await until(() => delivered, 12000);
     host.moderate(clients[3].state.self, 'remove');
     await until(() => idle(clients[3]) && !tabs[1].connected && !docs[3].active, 12000);
+    await until(() => clients.slice(0, 3).every(c => c.state.terminal === null), 12000);
+    assert.equal(await host.terminal('output', { id, text: 'after removal' }), false);
     host.leave();
     await until(() => clients.every(idle), 12000);
-    progress('Passed: Singapore, four seats, chat, snapshot, live edits, cursors, call signaling, removal and host exit.');
+    progress('Passed: Singapore, four seats, chat, snapshot, live edits, cursors, read-only terminal output, call signaling, revocation and host exit.');
   } catch (error) {
     for (const client of clients) progress(client.state.phase + ' ' + (client.state.notice || client.state.problem || ''));
     progress('Hosted check failed. ' + error.message);

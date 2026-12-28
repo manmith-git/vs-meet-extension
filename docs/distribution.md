@@ -4,7 +4,7 @@ This preview targets desktop VS Code 1.100 or newer. Each participant installs t
 
 ## Install the preview
 
-Build the 0.11.0 candidate locally and find the files in `dist/`. The public 0.10.0 preview lacks terminal streaming.
+Download the [0.11.0 GitHub preview](https://github.com/manmith-git/vs-meet-extension/releases/tag/v0.11.0) or build from source. The hosted server supports 0.11.0. For self-hosting use the matching server ZIP.
 
 | File | Purpose |
 | --- | --- |
@@ -61,6 +61,22 @@ Expand-Archive -LiteralPath 'dist/vs-meet-server-0.11.0.zip' -DestinationPath "$
 
 The first list should be empty and the second should contain only `manmith-git.vs-meet-extension@0.11.0`. Open the checkout in VS Code and run **Test installed VS Meet VSIX** under **Run and Debug**. The test host loads the installed directory explicitly, checks its path, invokes the sidebar command, opens a temporary room with the extracted server and exchanges a chat message. Check `.vscode-test/install-result.txt` for the result.
 
+## Marketplace package
+
+GitHub Actions uses the [official packaging tool](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) to produce the pre-release VSIX attached to the GitHub release. This does not submit it to the Marketplace. The offline build above is for local development.
+
+Run the following from a clean checkout with npm registry access. The new build replaces the local VSIX and checksums in the build directory.
+
+~~~sh
+npm ci --ignore-scripts
+npm run package:marketplace
+npm run verify:release -- --marketplace
+~~~
+
+The build stages approved runtime files, packages them with **@vscode/vsce 4.1.1** and marks the VSIX as a pre-release. Verification checks the listing, MIT license, versioned links and package contents before running a four-client room with the extracted server. Recheck the downloaded VSIX in an isolated profile using the steps above.
+
+Before submitting, sign in to [Manage publishers](https://marketplace.visualstudio.com/manage) and confirm you control **manmith-git**. If a different publisher ID is needed, change it in the extension manifest, launch configuration and installation instructions and rebuild. Keep credentials out of the repository. Submit only the verified VSIX as a pre-release after approval. A subsequent stable release needs a distinct, higher version.
+
 ## Marketplace checks
 
 Use the [support guide](../SUPPORT.md) for issues. Run the VS Code workspace test once with a native shell and confirm the report includes **integrated shell output delivered**. A shell-unavailable result skips real output capture. Check a four-person room across two networks, including real devices, deny/retry permissions, and repeat a call with a working TURN relay. Rejoin after a host restart. Check the minimum supported VS Code version and the current stable build. Test on Windows, macOS and Linux before advertising cross-platform compatibility.
@@ -70,6 +86,6 @@ Use the [support guide](../SUPPORT.md) for issues. Run the VS Code workspace tes
 - Update the manifest, lockfile, changelog, installation examples and versioned launch target together. Run the build and native checks above.
 - Review the branch and CI results before merging. Pushing the `v0.11.0` tag to this repository triggers the preview release job. It waits for checks, builds the VSIX, server ZIP and checksums, then verifies the published downloads. The local build never publishes.
 - For Render, review the branch and free plan in the existing service. Use one instance with `npm ci --omit=dev --ignore-scripts`, `npm start`, Node.js 24, `HOST=0.0.0.0` and the platform-provided port. Keep the health path at `/health`. Schedule deployment when rooms are empty. Verify health, admission, chat, shared editing and a call on the deployed origin before updating the hosted preview instructions.
-- Before Marketplace submission, verify the publisher ID, public source links and supported VS Code versions. In a clean checkout with the [official packaging tool](https://code.visualstudio.com/api/working-with-extensions/publishing-extension), inspect `vsce ls`, then run `vsce package --pre-release --out dist/marketplace-0.11.0.vsix`. Inspect dependencies and repeat the clean installation test using that file. Keep the independently verified local VSIX intact. Publish only through the authorized publisher account.
+- Check publisher access, public source links and the packaged preview on a clean profile before Marketplace submission.
 
 [Back to VS Meet](../README.md)

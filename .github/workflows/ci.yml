@@ -22,6 +22,8 @@ jobs:
       - run: npm run check
       - run: npm run package
       - run: npm run verify:release
+      - run: npm run package:marketplace
+      - run: npm run verify:release -- --marketplace
 
   publish-preview:
     if: github.event_name == 'push' && github.ref == 'refs/tags/v0.11.0' && github.repository == 'manmith-git/vs-meet-extension'
@@ -41,8 +43,8 @@ jobs:
         run: |
           test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
           npm ci --ignore-scripts
-          npm run package
-          npm run verify:release
+          npm run package:marketplace
+          npm run verify:release -- --marketplace
       - name: Publish the preview and verify the downloads
         env:
           GH_TOKEN: ${{ github.token }}
