@@ -35,10 +35,12 @@ async function extract(name, directory, prefix) {
       const xml = strFromU8(archive['extension.vsixmanifest']);
       assert.match(xml, /Id="Microsoft\.VisualStudio\.Code\.PreRelease" Value="true"/);
       assert.ok(archive['extension/LICENSE.txt'] || archive['extension/LICENSE']);
-      for (const file of ['README.md', 'CHANGELOG.md', 'SUPPORT.md', 'SECURITY.md']) {
+      // vsce canonicalizes the listing and changelog paths on all platforms.
+      for (const file of ['readme.md', 'changelog.md', 'SUPPORT.md', 'SECURITY.md']) {
         assert.ok(archive['extension/' + file]?.length, 'Missing ' + file);
       }
-      assert.ok(read('README.md').includes(pkg.homepage + '/blob/v' + pkg.version + '/docs/'));
+      assert.ok(read('readme.md').includes(pkg.homepage + '/blob/v' + pkg.version + '/docs/'));
+      assert.ok(xml.includes('extension/readme.md') && xml.includes('extension/changelog.md'));
       console.log('Verified Marketplace pre-release marker, listing, license and versioned links.');
     }
     assert.ok(archive[prefix + manifest.icon] && archive[prefix + manifest.main.slice(2)]);
